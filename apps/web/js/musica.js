@@ -279,24 +279,28 @@ export function ataques(vol) {
   return r;
 }
 
+// Junta cada golpe pedido con el rasguido más cercano. de[i] es el golpe que le tocó al rasguido i, o -1 si está de más.
+export function casar(golpes, oidos, d) {
+  const sep = golpes.reduce((m, t, i) => i ? Math.min(m, t - golpes[i - 1]) : m, 1), tol = Math.min(0.14, sep * 0.42), de = oidos.map(() => -1); let error = 0, n = 0;
+  const da = golpes.map((g, j) => {
+    let k = -1, mejor = tol; oidos.forEach((t, i) => { const e = Math.abs(t - d - g); if (e <= mejor && de[i] < 0) { k = i; mejor = e; } });
+    if (k < 0) return false; de[k] = j; error += mejor; n++; return true;
+  });
+  return { da, de, n, error, d, tol };
+}
+// El micrófono y el parlante llegan tarde, distinto en cada aparato: se descuenta un atraso parejo.
+export function alinear(golpes, oidos) {
+  let m = casar(golpes, oidos, 0);
+  for (let k = -5; k <= 25; k++) { const x = casar(golpes, oidos, k / 100); if (x.n > m.n || (x.n === m.n && x.error < m.error - 1e-9)) m = x; }
+  return m;
+}
+
 // golpes: [t]; pulsos: [{ t, fin, acorde }]; ataques: [t]; lecturas: [{ t, c }] con el croma que termina en t.
 // Sin los acordes no hay puntaje; con los acordes perfectos y sin ritmo se llega a 40. Saltear un acorde de la canción
 // pesa aunque aparezca poco: cuenta tanto el tiempo que suena como cada acorde por separado.
 export function puntuar({ golpes, pulsos, ataques, lecturas }) {
   if (!golpes.length || !pulsos.length) return null;
-  const sep = golpes.reduce((m, t, i) => i ? Math.min(m, t - golpes[i - 1]) : m, 1), tol = Math.min(0.14, sep * 0.42);
-  const oidos = ataques.filter(t => t > golpes[0] - 0.2 && t < golpes.at(-1) + 0.45);
-  const casar = d => {
-    const usado = new Set(); let error = 0;
-    const da = golpes.map(g => {
-      let k = -1; oidos.forEach((t, i) => { const e = Math.abs(t - d - g); if (e <= tol && !usado.has(i) && (k < 0 || e < Math.abs(oidos[k] - d - g))) k = i; });
-      if (k < 0) return false; usado.add(k); error += Math.abs(oidos[k] - d - g); return true;
-    });
-    return { da, n: usado.size, error, d };
-  };
-  // El micrófono y el parlante llegan tarde, distinto en cada aparato: se descuenta un atraso parejo.
-  let m = casar(0);
-  for (let k = -5; k <= 25; k++) { const x = casar(k / 100); if (x.n > m.n || (x.n === m.n && x.error < m.error - 1e-9)) m = x; }
+  const oidos = ataques.filter(t => t > golpes[0] - 0.2 && t < golpes.at(-1) + 0.45), m = alinear(golpes, oidos);
   const detalle = pulsos.map(p => {
     const g = golpes.flatMap((t, i) => t >= p.t - 0.01 && t < p.fin - 0.01 ? [m.da[i]] : []);
     return { acorde: lecturas.some(l => l.c && l.t > p.t + m.d + 0.2 && l.t < p.fin + m.d + 0.12 && coincide(l.c, p.acorde)), golpes: g.length, bien: g.filter(Boolean).length };
@@ -305,5 +309,5 @@ export function puntuar({ golpes, pulsos, ataques, lecturas }) {
   const distintos = [...new Set(pulsos.map(p => p.acorde))];
   const acordes = (parte(() => true) + distintos.reduce((s, a) => s + parte(p => p.acorde === a), 0) / distintos.length) / 2;
   const ritmo = m.n / (golpes.length + 0.75 * (oidos.length - m.n));             // rasguear de más también resta
-  return { total: Math.round(MAXIMO * acordes * (0.4 + 0.6 * ritmo)), acordes: Math.round(100 * acordes), ritmo: Math.round(100 * ritmo), detalle, oido: oidos.length > 0 && lecturas.some(l => l.c) };
+  return { total: Math.round(MAXIMO * acordes * (0.4 + 0.6 * ritmo)), acordes: Math.round(100 * acordes), ritmo: Math.round(100 * ritmo), atraso: m.d, detalle, oido: oidos.length > 0 && lecturas.some(l => l.c) };
 }

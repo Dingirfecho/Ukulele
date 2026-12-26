@@ -1,6 +1,6 @@
-import { ACORDES, AFINACION, CANCIONES, COMPAS, RASGUIDOS, partes, notasDe, acordesDe, leerMelodia, altura, cuerdaCercana, croma, coincide, ataques, puntuar, MINIMO, MAXIMO } from './musica.js';
+import { ACORDES, AFINACION, CANCIONES, COMPAS, RASGUIDOS, partes, notasDe, acordesDe, leerMelodia, altura, cuerdaCercana, croma, coincide, ataques, puntuar, alinear, casar, MINIMO, MAXIMO } from './musica.js';
 import { TABS, GENEROS, leerTab, notasGolpe } from './tabs.js';
-import { pulsar, rasguear, Reproductor, Microfono } from './sonido.js';
+import { audio, pulsar, rasguear, Reproductor, Microfono } from './sonido.js';
 import { ukelele, dedos, diagrama, compasTab, yCuerda } from './dibujos.js';
 import * as C from './cuenta.js';
 
@@ -125,9 +125,15 @@ function mandos(bpm, extra) {
   return `<div class="mandos"><button class="b a play">${R.tocar}</button><label>${R.tempo} <input type="range" id="bpm" min="40" max="140" value="${bpm}"><output id="vb">${bpm}</output></label>${extra}<label><input type="checkbox" id="clic" checked>${R.clic}</label></div>`;
 }
 function conectar(el, rep, alParar) {
-  const play = $('.play', el), bpm = $('#bpm', el);
-  rep.alParar = () => { play.textContent = T.rep.tocar; play.classList.replace('n', 'a'); alParar(); };
-  play.onclick = () => { if (rep.sonando) return rep.parar(); el.dispatchEvent(new Event('ensayo')); rep.tocar(); play.textContent = T.rep.parar; play.classList.replace('a', 'n'); };
+  const play = $('.play', el), bpm = $('#bpm', el), cu = $('.cuenta', el), mover = rep.alMover, { pulso } = rep.compas;
+  // 3, 2, 1, ¡Ahora! en pantalla, junto con los clics de entrada.
+  rep.alMover = i => {
+    if (i < 0) { const n = Math.ceil(-i / pulso); if (cu.dataset.n !== String(n)) { cu.className = 'cuenta num'; cu.dataset.n = cu.textContent = n; } }
+    else if (cu.dataset.n) { if (i < pulso && cu.dataset.n !== '0') { cu.dataset.n = '0'; cu.textContent = T.pun.ahora; } else if (i >= pulso) { cu.dataset.n = ''; if (cu.classList.contains('num')) { cu.className = 'cuenta'; cu.textContent = ''; } } }
+    mover(i);
+  };
+  rep.alParar = () => { play.textContent = T.rep.tocar; play.classList.replace('n', 'a'); cu.className = 'cuenta'; cu.dataset.n = cu.textContent = ''; el.classList.remove('sonando'); alParar(); };
+  play.onclick = () => { if (rep.sonando) return rep.parar(); el.dispatchEvent(new Event('ensayo')); rep.tocar(); play.textContent = T.rep.parar; play.classList.replace('a', 'n'); el.classList.add('sonando'); aLaVista($('.vivo', el) || cu); };
   bpm.oninput = () => { rep.bpm = +bpm.value; $('#vb', el).textContent = bpm.value; };
   $('#clic', el).onchange = e => { rep.clics = e.target.checked; };
   limpiar.push(() => rep.parar());
@@ -140,7 +146,7 @@ function montarPista(el, p, bpm = p.bpm, cancion = null, alPuntuar) {
   const total = largo * acs.length, op = Object.keys(RASGUIDOS).filter(r => RASGUIDOS[r][p.compas]);
   let ras = p.rasguido, ver = '';
   el.innerHTML = `<div class="panel rep">${mandos(bpm, `<label>${R.rasguido} <select id="ras">${op.map(o => `<option value="${o}">${R[o]}</option>`).join('')}</select></label>${hayMel ? `<label><input type="checkbox" id="mel" checked>${R.melodia}</label>` : ''}<label><input type="checkbox" id="guia" checked>${R.guia}</label>`)}${cancion ? `<div class="punt"><div class="fila"><button class="b n medir">${T.pun.medir}</button><b class="marca"></b></div><p class="chico">${con(T.pun.como, { m: MAXIMO, n: MINIMO })}</p><div class="res" role="status"></div></div>` : ''}
-    <div class="vivo"><div class="ac ahora"><small>${R.ahora}</small><div></div></div><div class="ac sigue"><small>${R.sigue}</small><div></div></div><div class="der2 golpes"></div></div>
+    <div class="vivo"><div class="ac ahora"><small>${R.ahora}</small><div></div></div><div class="ac sigue"><small>${R.sigue}</small><div></div></div><div class="der2"><div class="cuenta" aria-hidden="true"></div>${cancion ? `<canvas class="carril" aria-hidden="true"></canvas><p class="chico leyenda">${T.pun.leyenda}</p>` : ''}<div class="golpes"></div></div></div>
     <div class="compases">${p.compases.map((c, i) => `<div class="com" data-b="${i}"><b>${acs[i].map(a => `<span>${a}</span>`).join('')}</b>${hayLetra ? c[1] : ''}</div>`).join('')}</div></div>`;
   const patron = () => RASGUIDOS[ras][p.compas];
   const golpes = () => { $('.golpes', el).innerHTML = [...patron()].map(g => `<span class="${g === '-' ? 'no' : ''}">${{ D: '↓', U: '↑', '-': '·' }[g]}</span>`).join(''); };
@@ -157,17 +163,46 @@ function montarPista(el, p, bpm = p.bpm, cancion = null, alPuntuar) {
   const mover = i => {
     cuadro(i); $$('.golpes span', el).forEach((x, k) => x.classList.toggle('on', i >= 0 && k === i % largo));
     const b = i < 0 ? -1 : Math.floor(i / largo);
-    if (i % largo === 0) $$('.com', el).forEach((x, k) => { x.classList.toggle('on', k === b); if (k === b) aLaVista(x); });
+    if (i % largo === 0) $$('.com', el).forEach((x, k) => { x.classList.toggle('on', k === b); if (k === b && !el.classList.contains('oyendo')) aLaVista(x); });   // al puntuar, la vista queda en el carril
   };
   const rep = new Reproductor({ compas: p.compas, compases: acs.length, bpm, eventos: eventos(), alMover: mover });
   conectar(el, rep, () => { $$('.on', el).forEach(x => x.classList.remove('on')); cuadro(0); });
   $('#ras', el).value = ras; $('#ras', el).onchange = e => { ras = e.target.value; golpes(); rep.poner(eventos()); };
   golpes(); cuadro(0);
-  if (cancion) montarPuntaje(el, rep, { cancion, alPuntuar, acorde: en, golpea: i => patron()[i % largo] !== '-', pulso: COMPAS[p.compas].pulso, largo, total });
+  if (cancion) montarPuntaje(el, rep, { cancion, alPuntuar, acorde: en, golpea: i => patron()[i % largo] !== '-', sentido: i => patron()[i % largo] === 'U' ? '↑' : '↓', pulso: COMPAS[p.compas].pulso, largo, total });
+}
+
+// Carril que corre hacia la línea "ahora": arriba lo que hay que tocar, abajo cada rasguido donde cayó.
+function carril(cv, { t, golpea, acorde, sentido, total, rasguidos }) {
+  const g = cv.getContext('2d'), r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight, css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim();
+  const tinta = col('--tinta'), naranja = col('--naranja'), bien = col('--bien'), gris = col('--tinta2'), suave = col('--suave'), mal = '#C8102E', fuente = getComputedStyle(cv).fontFamily;
+  cv.width = W * r; cv.height = H * r; g.scale(r, r);
+  const ahora = Math.round(W * 0.42), pps = Math.max(110, Math.min(170, W / 3.2)), medio = Math.round(H * 0.6); let id;
+  (function cuadro() {
+    const T0 = audio().currentTime, x = s => ahora + (s - T0) * pps, { marcas, da } = rasguidos();
+    g.clearRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.strokeStyle = suave; g.lineWidth = 2; g.beginPath(); g.moveTo(0, medio); g.lineTo(W, medio); g.stroke();
+    let k = -1;
+    for (let i = 0; i < total; i++) {
+      if (golpea(i)) k++; const px = x(t(i)); if (px < -30 || px > W + 30) continue;
+      if (i === 0 || acorde(i) !== acorde(i - 1)) { g.fillStyle = tinta; g.font = `700 17px ${fuente}`; g.fillText(acorde(i), px, 13); }
+      if (!golpea(i)) continue;
+      const paso = da[k] === true, perdido = da[k] === false;
+      g.fillStyle = paso ? bien : perdido ? '#fff' : naranja; g.strokeStyle = perdido ? mal : tinta; g.lineWidth = 2; g.beginPath(); g.arc(px, medio - 24, 14, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = paso ? '#fff' : perdido ? mal : tinta; g.font = `700 18px ${fuente}`; g.fillText(sentido(i), px, medio - 23);
+    }
+    for (const m of marcas) { const px = x(m.t); if (px < -20) continue; g.fillStyle = m.ok ? bien : mal; g.fillRect(px - 4, medio + 4, 8, H - medio - 8); }
+    const cerca = marcas.at(-1), pega = cerca && T0 - cerca.t < 0.3;
+    g.strokeStyle = pega ? (cerca.ok ? bien : mal) : gris; g.lineWidth = pega ? 5 : 2; g.beginPath(); g.moveTo(ahora, 24); g.lineTo(ahora, H); g.stroke();
+    id = requestAnimationFrame(cuadro);
+  })();
+  return () => { cancelAnimationFrame(id); };
 }
 
 // Escucha una vuelta entera y le pone puntaje.
-function montarPuntaje(el, rep, { cancion, alPuntuar, acorde, golpea, pulso, largo, total }) {
+let atraso = (() => { try { return +localStorage.getItem('uku-atraso') || 0.08; } catch { return 0.08; } })();   // lo que tarda este aparato en oír, medido en la última vuelta buena
+function montarPuntaje(el, rep, { cancion, alPuntuar, acorde, golpea, sentido, pulso, largo, total }) {
+  const ent = rep.entrada, cu = $('.cuenta', el);
   const P = T.pun, b = $('.medir', el), res = $('.res', el), marca = $('.marca', el), coms = $$('.com', el), pc = largo / pulso; let parar = null;
   const mejor = () => { marca.textContent = cancion in C.puntos ? `${P.mejor}: ${C.puntos[cancion]} / ${MAXIMO}` : ''; };
   const borrar = () => { res.innerHTML = ''; coms.forEach(c => c.classList.remove('bien', 'mal')); mejor(); };
@@ -182,11 +217,23 @@ function montarPuntaje(el, rep, { cancion, alPuntuar, acorde, golpea, pulso, lar
     if (parar) return rep.parar();
     rep.parar(); borrar(); b.disabled = true;
     const oido = { vol: [], lecturas: [] }, tiempos = [];
-    const cierra = await escuchar(m => { if (tiempos.length > largo) m.anotar(oido); }, () => { res.innerHTML = `<p class="estado mal">${P.nomic}</p>`; });
+    let vivo = { marcas: [], da: [] }, visto = 0;
+    const t = i => tiempos[i + ent] ?? (tiempos.at(-1) ?? 0) + (i + ent - tiempos.length + 1) * rep.corchea;
+    // Cada rasguido se muestra corrido lo que tarda el aparato, para que caiga donde lo tocó la persona.
+    const mirar = () => {
+      const ya = audio().currentTime, ts = [...Array(total).keys()].filter(golpea).map(t), hasta = ts.filter(x => x < ya + 0.15), oidos = ataques(oido.vol).filter(x => x > ts[0] - 0.2);
+      let m = casar(hasta, oidos, atraso); const mejor = alinear(hasta, oidos); if (mejor.n >= 6 && mejor.n > m.n) { atraso = mejor.d; m = mejor; }
+      vivo = { marcas: oidos.map((x, i) => ({ t: x - atraso, ok: m.de[i] >= 0 })), da: hasta.map((x, i) => m.da[i] || (ya > x + atraso + m.tol + 0.12 ? false : null)) };
+      if (oidos.length > visto) {
+        const i = oidos.length - 1, e = m.de[i] < 0 ? null : oidos[i] - atraso - hasta[m.de[i]]; visto = oidos.length;
+        cu.dataset.n = ''; cu.className = 'cuenta ' + (e === null ? 'mal' : 'si'); cu.textContent = e === null ? P.fuera : Math.abs(e) <= 0.055 ? P.justo : e < 0 ? P.antes : P.despues;
+      }
+    };
+    const cierra = await escuchar(m => { if (tiempos.length > ent) { m.anotar(oido); mirar(); } }, () => { res.innerHTML = `<p class="estado mal">${P.nomic}</p>`; });
     b.disabled = false; if (!cierra) return;
-    parar = cierra; b.textContent = T.rep.parar; el.classList.add('oyendo');
+    b.textContent = T.rep.parar; el.classList.add('oyendo');
     const cuenta = hasta => {   // puntaje de las primeras "hasta" corcheas
-      const t = i => tiempos[i + largo] ?? tiempos.at(-1) + rep.corchea, is = [...Array(hasta).keys()];
+      const is = [...Array(hasta).keys()];
       return puntuar({ golpes: is.filter(golpea).map(t), pulsos: is.filter(i => i % pulso === 0).map(i => ({ t: t(i), fin: t(i + pulso), acorde: acorde(i) })), ataques: ataques(oido.vol), lecturas: oido.lecturas });
     };
     rep.tocar({
@@ -194,19 +241,20 @@ function montarPuntaje(el, rep, { cancion, alPuntuar, acorde, golpea, pulso, lar
       alFin() {
         const r = cuenta(total), si = r.total >= MINIMO;
         if (!r.oido) { res.innerHTML = `<p class="estado mal">${P.nada}</p>`; return; }
-        pinta(r); C.puntuar(cancion, r.total);
+        pinta(r); C.puntuar(cancion, r.total); if (r.ritmo >= 60) { atraso = r.atraso; try { localStorage.setItem('uku-atraso', atraso); } catch { /* sin almacenamiento */ } }
         res.innerHTML = `<div class="nota ${si ? 'si' : ''}"><b>${r.total}</b><span>/ ${MAXIMO}</span></div><div class="det"><p class="estado ${si ? 'si' : 'mal'}">${si ? P.pasa : con(P.falta, { n: MINIMO - r.total })}</p>
           ${[['acordes', T.nav.acordes], ['ritmo', P.ritmo]].map(([k, n]) => `<div class="barra"><span>${n}</span><i><u style="width:${r[k]}%"></u></i><span>${r[k]}%</span></div>`).join('')}${r.total < 90 ? `<p class="chico">${r.acordes <= r.ritmo ? P.masAcordes : P.masRitmo}</p>` : ''}</div>`;
         aLaVista(res); alPuntuar();
       },
     });
-    aLaVista($('.vivo', el));
+    const quieto = carril($('.carril', el), { t, golpea, acorde, sentido, total, rasguidos: () => vivo }); parar = () => { quieto(); cierra(); };
+    $('.vivo', el).scrollIntoView({ block: 'center', behavior: 'smooth' });
   };
 }
 
 function montarTab(el, tab) {
   const com = leerTab(tab), { largo } = COMPAS[tab.compas];
-  el.innerHTML = `<div class="panel rep">${mandos(tab.bpm, `<label><input type="checkbox" id="guia" checked>${T.rep.guia}</label>`)}<div class="tablas">${com.map((g, i) => compasTab(g, tab.compas, i)).join('')}</div><p class="chico">${T.tabs.leer}</p></div>`;
+  el.innerHTML = `<div class="panel rep">${mandos(tab.bpm, `<label><input type="checkbox" id="guia" checked>${T.rep.guia}</label>`)}<div class="cuenta" aria-hidden="true"></div><div class="tablas">${com.map((g, i) => compasTab(g, tab.compas, i)).join('')}</div><p class="chico">${T.tabs.leer}</p></div>`;
   const eventos = com.flatMap((c, b) => c.map(g => ({ en: b * largo + g.en, tocar: (t, q) => {
     if (!$('#guia', el)?.checked) return; const n = notasGolpe(g);
     n.length > 2 ? rasguear(n, t, 'D', 0.4, g.largo * q) : n.forEach(x => pulsar(x, t, 0.65, Math.max(0.35, g.largo * q)));

@@ -52,10 +52,11 @@ export class Reproductor {
     this.por = Array.from({ length: this.total }, () => []);
     for (const e of eventos) this.por[Math.floor(e.en)].push(e);
   }
+  get entrada() { return 3 * this.compas.pulso; }   // 3, 2, 1 antes de empezar
   get corchea() { return 60 / this.bpm / this.compas.pulso; }
   // una: { alAgendar(corchea, t), alFin() } toca una sola vuelta, muda después de la entrada, para escuchar a la persona.
   tocar(una = null) {
-    const c = audio(); this.sonando = true; this.una = una; this.i = -this.compas.largo; this.t = c.currentTime + 0.12; this.cola = [];
+    const c = audio(); this.sonando = true; this.una = una; this.i = -this.entrada; this.t = c.currentTime + 0.12; this.cola = [];
     this.reloj = setInterval(() => this.agendar(), 25); this.agendar();
     const ver = () => {
       if (!this.sonando) return;
