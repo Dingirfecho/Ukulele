@@ -1,0 +1,9 @@
+{
+  "name": "ukulele",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test pruebas/*.test.mjs",
+    "web": "npx http-server apps/web -p 8080 -c-1"
+  }
+}

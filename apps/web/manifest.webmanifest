@@ -1,0 +1,1 @@
+{ "name": "Ukulele", "short_name": "Ukulele", "start_url": "./", "display": "standalone", "background_color": "#F2EFE6", "theme_color": "#F2EFE6", "icons": [{ "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }
