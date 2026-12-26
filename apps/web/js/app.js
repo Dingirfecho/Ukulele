@@ -1,12 +1,15 @@
-import { ACORDES, AFINACION, CANCIONES, COMPAS, RASGUIDOS, partes, notasDe, acordesDe, leerMelodia, altura, cuerdaCercana, croma, coincide, ataques, puntuar, alinear, casar, MINIMO, MAXIMO } from './musica.js';
+import { AFINACION, CANCIONES, COMPAS, RASGUIDOS, partes, notasDe, leerMelodia, altura, cuerdaCercana, croma, coincide, ataques, puntuar, alinear, casar, MINIMO, MAXIMO } from './musica.js';
 import { TABS, GENEROS, leerTab, notasGolpe } from './tabs.js';
 import { audio, pulsar, rasguear, Reproductor, Microfono } from './sonido.js';
 import { ukelele, dedos, diagrama, compasTab, yCuerda } from './dibujos.js';
 import * as C from './cuenta.js';
+import './armonia.js';
+import biblioteca from './biblioteca.js';
+import viaje from './viaje.js';
 
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const IDIOMAS = { en: 'English', es: 'Español', pt: 'Português', fr: 'Français', el: 'Ελληνικά', hi: 'हिन्दी' };
-const SECCIONES = ['camino', 'tabs', 'canciones', 'acordes', 'afinador'];
+const SECCIONES = ['camino', 'canciones', 'acordes', 'teoria', 'afinador'];
 const vista = $('#vista');
 let T, limpiar = [], recuperando = false;
 
@@ -25,13 +28,13 @@ const LECCIONES = [
   { pista: vuelta(['C', 'C', 'C', 'C'], 'isla', 72) }, { cancion: 'saints', bpm: 92 }, { cancion: 'grace' }, { cancion: 'aloha' },
 ];
 const hecho = id => C.hechos.has(id);
-// Una canción se pasa con 2/3 del puntaje máximo; la que sigue queda cerrada hasta entonces.
-const KS = Object.keys(CANCIONES), pasada = k => (C.puntos[k] ?? 0) >= MINIMO;
-const llave = k => { const a = KS[KS.indexOf(k) - 1]; return a && !pasada(a) && !pasada(k) ? a : null; };   // canción que falta para abrir k
-const traba = n => LECCIONES.findIndex((L, i) => i < n - 1 && L.cancion && !pasada(L.cancion)) + 1;          // lección que falta para abrir la n
+// Una canción se pasa con 2/3 del puntaje máximo; lo que sigue en el camino queda cerrado hasta entonces.
+const pasada = k => (C.puntos[k] ?? 0) >= MINIMO;
+const traba = n => C.plan?.desde > 1 ? 0 : LECCIONES.findIndex((L, i) => i < n - 1 && L.cancion && !pasada(L.cancion)) + 1;          // lección que falta para abrir la n
 const lista = n => { const c = LECCIONES[n - 1].cancion; return hecho('leccion-' + n) && (!c || pasada(c)); };
 const proxima = () => LECCIONES.findIndex((_, i) => !lista(i + 1)) + 1;
-const con = (t, d) => t.replace(/\{(\w)\}/g, (_, k) => d[k]);
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const con = (t, d) => t.replace(/\{(\w)\}/g, (_, k) => d[k] ?? '');
 
 // ---------- Ukelele que se toca ----------
 function montarUke(el, acorde) {
@@ -99,7 +102,7 @@ function montarAfinador(el) {
   };
 }
 
-function montarAcorde(el, a) {
+function montarAcorde(el, a, alSalir) {
   const A = T.acordes;
   el.innerHTML = `<div class="panel unacorde">${diagrama(a, C.ajustes.zurdo)}<div style="display:grid;gap:14px"><h2>${a} <small>${decirAcorde(a)}</small></h2><div class="fila"><button class="b n" data-q="oir">${A.oir}</button><button class="b" data-q="cu">${A.cuerda}</button><button class="b a" data-q="mic">${A.probar}</button></div><p class="estado" role="status"></p></div></div>`;
   const est = $('.estado', el), bm = $('[data-q=mic]', el), notas = notasDe(a, C.ajustes.afinacion); let parar = null;
@@ -112,7 +115,7 @@ function montarAcorde(el, a) {
     parar = await escuchar(m => {
       const c = croma(m.leer(), m.fs); if (!c) { si = 0; return; }
       if (coincide(c, a)) { si++; no = 0; } else { no++; si = 0; }
-      if (si >= 4) { est.className = 'estado si'; est.textContent = A.si; apagar(); }
+      if (si >= 4) { est.className = 'estado si'; est.textContent = A.si; apagar(); alSalir?.(); }
       else if (no >= 22) { est.className = 'estado mal'; est.textContent = A.no; no = 0; }
     }, () => { est.className = 'estado mal'; est.textContent = T.afinador.nomic; });
     bm.disabled = false; if (parar) { bm.textContent = A.parar; est.className = 'estado'; est.textContent = A.tocalo; }
@@ -147,7 +150,7 @@ function montarPista(el, p, bpm = p.bpm, cancion = null, alPuntuar) {
   let ras = p.rasguido, ver = '';
   el.innerHTML = `<div class="panel rep">${mandos(bpm, `<label>${R.rasguido} <select id="ras">${op.map(o => `<option value="${o}">${R[o]}</option>`).join('')}</select></label>${hayMel ? `<label><input type="checkbox" id="mel" checked>${R.melodia}</label>` : ''}<label><input type="checkbox" id="guia" checked>${R.guia}</label>`)}${cancion ? `<div class="punt"><div class="fila"><button class="b n medir">${T.pun.medir}</button><b class="marca"></b></div><p class="chico">${con(T.pun.como, { m: MAXIMO, n: MINIMO })}</p><div class="res" role="status"></div></div>` : ''}
     <div class="vivo"><div class="ac ahora"><small>${R.ahora}</small><div></div></div><div class="ac sigue"><small>${R.sigue}</small><div></div></div><div class="der2"><div class="cuenta" aria-hidden="true"></div>${cancion ? `<canvas class="carril" aria-hidden="true"></canvas><p class="chico leyenda">${T.pun.leyenda}</p>` : ''}<div class="golpes"></div></div></div>
-    <div class="compases">${p.compases.map((c, i) => `<div class="com" data-b="${i}"><b>${acs[i].map(a => `<span>${a}</span>`).join('')}</b>${hayLetra ? c[1] : ''}</div>`).join('')}</div></div>`;
+    <div class="compases">${p.compases.map((c, i) => `<div class="com" data-b="${i}"><b>${acs[i].map(a => `<span>${a}</span>`).join('')}</b>${hayLetra ? esc(c[1]) : ''}</div>`).join('')}</div></div>`;
   const patron = () => RASGUIDOS[ras][p.compas];
   const golpes = () => { $('.golpes', el).innerHTML = [...patron()].map(g => `<span class="${g === '-' ? 'no' : ''}">${{ D: '↓', U: '↑', '-': '·' }[g]}</span>`).join(''); };
   const eventos = () => {
@@ -253,7 +256,7 @@ function montarPuntaje(el, rep, { cancion, alPuntuar, acorde, golpea, sentido, p
 }
 
 function montarTab(el, tab) {
-  const com = leerTab(tab), { largo } = COMPAS[tab.compas];
+  const com = tab.com || leerTab(tab), { largo } = COMPAS[tab.compas];
   el.innerHTML = `<div class="panel rep">${mandos(tab.bpm, `<label><input type="checkbox" id="guia" checked>${T.rep.guia}</label>`)}<div class="cuenta" aria-hidden="true"></div><div class="tablas">${com.map((g, i) => compasTab(g, tab.compas, i)).join('')}</div><p class="chico">${T.tabs.leer}</p></div>`;
   const eventos = com.flatMap((c, b) => c.map(g => ({ en: b * largo + g.en, tocar: (t, q) => {
     if (!$('#guia', el)?.checked) return; const n = notasGolpe(g);
@@ -270,9 +273,9 @@ function montarTab(el, tab) {
 }
 
 // ---------- Pantallas ----------
-const botonHecho = (id, sigue) => hecho(id)
-  ? `<div class="fila"><a class="b n" href="${sigue}">${T.siguiente}</a><button class="enlace" data-des="${id}">${T.desmarcar}</button></div>`
-  : `<button class="b n" data-hecho="${id}" data-ir="${sigue}">${T.hecho}</button>`;
+const botonHecho = (id, sigue, texto = T.hecho, hoy = null) => hecho(id)
+  ? `<div class="fila"><a class="b n" href="${sigue}">${hoy ? T.m.dia.volver : T.siguiente}</a><button class="enlace" data-des="${id}">${T.desmarcar}</button></div>`
+  : `<button class="b n" data-hecho="${id}" data-ir="${sigue}">${texto}</button>`;
 const cabeza = (volver, texto) => `<a class="chico" href="${volver}">← ${texto}</a>`;
 
 const CANDADO = '<svg class="cand" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6a4 4 0 0 1 8 0v3"/><rect x="4" y="9" width="12" height="8"/></svg>';
@@ -281,21 +284,39 @@ const cerrada = (volver, seccion, h, texto) => { vista.innerHTML = `<section>${c
 const paso = (id, k, sigue) => !pasada(k) ? `<div class="fila"><span class="chico">${con(T.pun.pide, { n: MINIMO })}</span><button class="b n" disabled>${T.siguiente}</button></div>`
   : id && !hecho(id) ? `<button class="b n" data-hecho="${id}" data-ir="${sigue}">${T.hecho}</button>` : `<a class="b n" href="${sigue}">${T.siguiente}</a>`;
 
-const PANTALLAS = {
-  camino() {
-    const n = proxima(), algo = LECCIONES.some((_, i) => lista(i + 1));
-    vista.innerHTML = `<section class="hero"><div class="tx"><h1>${T.hero.t}</h1><p>${T.hero.p}</p><div class="fila"><a class="b n" href="#leccion-${n || 1}">${!n ? T.hero.fin : algo ? T.hero.seguir + T.l[n - 1][0] : T.hero.ir}</a><a class="b" href="#afinador">${T.nav.afinador}</a></div></div></section>
+function estados(p) {
+  const Q = T.cuenta, decirEst = (t, k = 'mal') => { const e = $('.estado', p); if (e) { e.className = 'estado ' + k; e.textContent = t; } };
+  return { decirEst, intentar: async (f, b) => { b.disabled = true; decirEst('', ''); try { await f(); } catch (e) { decirEst(Q.err[e.codigo] || Q.err.otro); } finally { b.disabled = false; } } };
+}
+// Entrar o crear cuenta: lo usan la pantalla de cuenta y el final de las preguntas de entrada.
+function formCuenta(p, alEntrar, corto = false) {
+  const Q = T.cuenta, { decirEst, intentar } = estados(p);
+  p.innerHTML = `${corto ? '' : `<p>${Q.p}</p>`}<form><label>${Q.mail}<input id="ml" type="email" required autocomplete="email"></label><label>${Q.clave}<input id="cl" type="password" minlength="8" required autocomplete="current-password"></label><div class="fila">${corto ? `<button class="b n" value="crear">${Q.crear}</button><button class="b" value="entrar">${Q.entrar}</button>` : `<button class="b n" value="entrar">${Q.entrar}</button><button class="b" value="crear">${Q.crear}</button>`}</div><button type="button" class="enlace" style="justify-self:start" id="olv">${Q.olvide}</button><p class="estado" role="status"></p></form>`;
+  $('form', p).onsubmit = e => { e.preventDefault(); const b = e.submitter || $('button', p); intentar(async () => { const r = await C[b.value === 'crear' ? 'crear' : 'entrar']($('#ml').value.trim(), $('#cl').value); if (r === 'confirmar') decirEst(Q.confirmar, 'si'); else { await cargarIdioma(); alEntrar(b.value); } }, b); };
+  $('#olv').onclick = e => { if (!$('#ml').reportValidity()) return; intentar(async () => { await C.recuperar($('#ml').value.trim()); decirEst(Q.enviado, 'si'); }, e.target); };
+}
+const X = {
+  $, $$, C, vista, limpiar, esc, con, ir, cabeza, escuchar, decir, decirAcorde, botonHecho, hecho, pasada, vuelta, montarAcorde, montarPista, montarTab, formCuenta,
+  get T() { return T; }, nota: k => C.puntos[k] ?? 0, diagrama: a => diagrama(a, C.ajustes.zurdo), portada: () => portada(),
+};
+function portada() {
+    vista.innerHTML = `<section class="hero"><div class="tx"><h1>${T.hero.t}</h1><p>${T.hero.p}</p><div class="fila"><a class="b n" href="#empezar">${T.m.emp.boton}</a><a class="b" href="#canciones">${T.nav.canciones}</a></div></div></section>
       <div class="banda" id="uke">${ukelele()}</div><div class="chips">${['C', 'Am', 'F', 'G7'].map((a, i) => `<button class="b ${i ? '' : 'on'}" data-a="${a}" aria-pressed="${!i}">${a}</button>`).join('')}</div>
-      <section><h2>${T.camino.t}</h2><div class="etapas">${T.camino.etapas.map((e, k) => `<div class="etapa"><h3>${e}</h3>${[0, 1, 2, 3].map(j => { const i = k * 4 + j + 1; return `<a class="lec ${traba(i) ? 'cerrado' : lista(i) ? 'hecho' : i === n ? 'toca' : ''}" href="#leccion-${i}"><span class="pt">${traba(i) ? CANDADO : lista(i) ? '✓' : i}</span>${T.l[i - 1][0]}</a>`; }).join('')}</div>`).join('')}</div></section>
+      <section><h2>${T.m.emp.que}</h2><div class="etapas">${T.m.emp.trae.map(([t, p]) => `<div class="etapa"><h3>${t}</h3><p>${p}</p></div>`).join('')}</div></section>
       <section><h2>${T.tabs.t}</h2><p>${T.tabs.p}</p><div class="gen">${GENEROS.map(g => `<a href="#tabs-${g}">${T.tabs.g[g]}</a>`).join('')}</div></section>`;
     const u = montarUke($('#uke'), 'C');
     $$('[data-a]').forEach(b => b.onclick = () => { $$('[data-a]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); u.poner(b.dataset.a); u.rasguea(); });
+}
+const PANTALLAS = {
+  lecciones() {
+    const n = proxima();
+    vista.innerHTML = `<section><h1>${T.nav.teoria}</h1>${B.util.subnav('lecciones')}<div class="etapas">${T.camino.etapas.map((e, k) => `<div class="etapa"><h3>${e}</h3>${[0, 1, 2, 3].map(j => { const i = k * 4 + j + 1; return `<a class="lec ${traba(i) ? 'cerrado' : lista(i) ? 'hecho' : i === n ? 'toca' : ''}" href="#leccion-${i}"><span class="pt">${traba(i) ? CANDADO : lista(i) ? '✓' : i}</span>${T.l[i - 1][0]}</a>`; }).join('')}</div>`).join('')}</div></section>`;
   },
   leccion(n) {
     n = Math.min(16, Math.max(1, +n || 1)); const L = LECCIONES[n - 1], [t, p] = T.l[n - 1], id = 'leccion-' + n, tr = traba(n);
     if (tr) return cerrada('#camino', T.camino.t, '#leccion-' + tr, T.l[tr - 1][0]);
-    const sigue = n < 16 ? '#leccion-' + (n + 1) : '#tabs', pie = () => L.cancion ? paso(id, L.cancion, sigue) : botonHecho(id, sigue);
-    vista.innerHTML = `<section class="leccion">${cabeza('#camino', T.camino.t)}<div style="display:grid;gap:14px"><p class="chico">${T.camino.leccion} ${n} / 16 · ${T.camino.etapas[Math.floor((n - 1) / 4)]}</p><h1>${t}</h1><p class="cuerpo">${p}</p></div><div id="util" style="display:grid;gap:22px"></div>
+    const hoy = V.util.volverAlDia(id), sigue = hoy || (n < 16 ? '#leccion-' + (n + 1) : '#tabs'), pie = () => L.cancion ? paso(id, L.cancion, sigue) : botonHecho(id, sigue, T.hecho, hoy);
+    vista.innerHTML = `<section class="leccion">${cabeza('#lecciones', T.nav.teoria)}<div style="display:grid;gap:14px"><p class="chico">${T.camino.leccion} ${n} / 16 · ${T.camino.etapas[Math.floor((n - 1) / 4)]}</p><h1>${t}</h1><p class="cuerpo">${p}</p></div><div id="util" style="display:grid;gap:22px"></div>
       <div class="pasos">${n > 1 ? `<a class="b" href="#leccion-${n - 1}">${T.anterior}</a>` : '<span></span>'}<div id="paso">${pie()}</div></div></section>`;
     const u = $('#util');
     if (L.partes) { u.innerHTML = `<div class="panel partes">${ukelele(T.partes)}</div>`; montarUke(u); }
@@ -305,35 +326,15 @@ const PANTALLAS = {
     if (L.pista) montarPista(u, L.pista);
   },
   afinador() { vista.innerHTML = `<section><h1>${T.afinador.t}</h1><p>${T.afinador.p}</p><div id="util" style="display:grid;gap:22px"></div></section>`; montarAfinador($('#util')); },
-  acordes() {
-    vista.innerHTML = `<section><h1>${T.acordes.t}</h1><p>${T.acordes.p}</p><div class="grilla">${Object.keys(ACORDES).map(a => `<a class="ac" href="#acorde-${a}"><b>${a}</b><small>${decirAcorde(a) || '&nbsp;'}</small>${diagrama(a, C.ajustes.zurdo)}</a>`).join('')}</div></section>`;
-  },
-  acorde(a) {
-    if (!ACORDES[a]) return ir('#acordes');
-    const k = Object.keys(ACORDES), i = k.indexOf(a);
-    vista.innerHTML = `<section>${cabeza('#acordes', T.acordes.t)}<div id="util"></div><p class="chico">${T.acordes.p}</p><div class="pasos">${i ? `<a class="b" href="#acorde-${k[i - 1]}">← ${k[i - 1]}</a>` : '<span></span>'}${k[i + 1] ? `<a class="b" href="#acorde-${k[i + 1]}">${k[i + 1]} →</a>` : ''}</div></section>`;
-    montarAcorde($('#util'), a);
-  },
-  canciones() {
-    const sig = KS.find(k => !pasada(k));
-    vista.innerHTML = `<section><h1>${T.canciones.t}</h1><p>${T.canciones.p}</p><div class="lista">${KS.map(k => { const c = CANCIONES[k], a = llave(k); return `<a class="item ${a ? 'cerrado' : pasada(k) ? 'hecho' : k === sig ? 'toca' : ''}" href="#cancion-${k}"><h3>${c.titulo}</h3><b>${acordesDe(c).join(' · ')}</b><span class="chico">${a ? CANDADO + ' ' + con(T.pun.abre, { n: MINIMO, c: CANCIONES[a].titulo }) : c.origen}</span>${k in C.puntos ? `<span class="pts">${C.puntos[k]} / ${MAXIMO}</span>` : ''}</a>`; }).join('')}</div></section>`;
-  },
-  cancion(k) {
-    const c = CANCIONES[k]; if (!c) return ir('#canciones');
-    const s = KS[KS.indexOf(k) + 1], a = llave(k), pie = () => paso(null, k, s ? '#cancion-' + s : '#canciones');
-    if (a) return cerrada('#canciones', T.canciones.t, '#cancion-' + a, CANCIONES[a].titulo);
-    vista.innerHTML = `<section>${cabeza('#canciones', T.canciones.t)}<h1>${c.titulo}</h1><p class="chico">${c.origen}</p><div id="util"></div><div class="pasos"><span></span><div id="paso">${pie()}</div></div></section>`;
-    montarPista($('#util'), c, c.bpm, k, () => { $('#paso').innerHTML = pie(); });
-  },
   tabs(g) {
     g = TABS[g] ? g : GENEROS[0]; const sig = TABS[g].findIndex((_, i) => !hecho(`tab-${g}-${i + 1}`));
-    vista.innerHTML = `<section><h1>${T.tabs.t}</h1><p>${T.tabs.p}</p><div class="gen">${GENEROS.map(x => `<a href="#tabs-${x}" ${x === g ? 'aria-current="true"' : ''}>${T.tabs.g[x]}</a>`).join('')}</div>
+    vista.innerHTML = `<section><h1>${T.canciones.t}</h1>${B.util.pestanas('tabs')}<p>${T.tabs.p}</p><div class="gen">${GENEROS.map(x => `<a href="#tabs-${x}" ${x === g ? 'aria-current="true"' : ''}>${T.tabs.g[x]}</a>`).join('')}</div>
       <div class="lista">${TABS[g].map((t, i) => { const ok = hecho(`tab-${g}-${i + 1}`); return `<a class="item ${ok ? 'hecho' : i === sig ? 'toca' : ''}" href="#tab-${g}-${i + 1}"><span class="chico">${T.tabs.nivel} ${i + 1}${ok ? ' · ' + T.yaHecho : ''}</span><h3>${T.tabs.d[g][i]}</h3>${compasTab(leerTab(t)[t.compas === 6 && g !== 'latino' ? 1 : 0], t.compas, 0)}<span class="chico">${t.origen || T.tabs.propio} · ${t.bpm} bpm</span></a>`; }).join('')}</div></section>`;
-    const act = $('.gen [aria-current]'); act.parentElement.scrollLeft = act.offsetLeft - act.parentElement.offsetLeft - 40;
+    const act = $$('.gen [aria-current]')[1]; act.parentElement.scrollLeft = act.offsetLeft - act.parentElement.offsetLeft - 40;
   },
   tab(x) {
     const [g, n] = x.split('-'), t = TABS[g]?.[n - 1]; if (!t) return ir('#tabs');
-    vista.innerHTML = `<section>${cabeza('#tabs-' + g, T.tabs.g[g])}<div style="display:grid;gap:10px"><p class="chico">${T.tabs.nivel} ${n} / 4 · ${t.origen || T.tabs.propio}</p><h1>${T.tabs.d[g][n - 1]}</h1></div><div id="util"></div><div class="pasos"><span></span>${botonHecho(`tab-${g}-${n}`, n < 4 ? `#tab-${g}-${+n + 1}` : '#tabs-' + g)}</div></section>`;
+    vista.innerHTML = `<section>${cabeza('#tabs-' + g, T.tabs.g[g])}<div style="display:grid;gap:10px"><p class="chico">${T.tabs.nivel} ${n} / 4 · ${t.origen || T.tabs.propio}</p><h1>${T.tabs.d[g][n - 1]}</h1></div><div id="util"></div><div class="pasos"><span></span>${botonHecho(`tab-${g}-${n}`, V.util.volverAlDia(`tab-${g}-${n}`) || (n < 4 ? `#tab-${g}-${+n + 1}` : '#tabs-' + g), T.hecho, V.util.volverAlDia(`tab-${g}-${n}`))}</div></section>`;
     montarTab($('#util'), t);
   },
   cuenta() {
@@ -342,8 +343,7 @@ const PANTALLAS = {
     $('#aj-id').value = C.ajustes.idioma; $('#aj-id').onchange = e => idioma(e.target.value);
     $('#aj-af').value = C.ajustes.afinacion; $('#aj-af').onchange = e => C.ajustar({ afinacion: e.target.value });
     $('#aj-z').checked = C.ajustes.zurdo; $('#aj-z').onchange = e => C.ajustar({ zurdo: e.target.checked });
-    const p = $('#cta'), decirEst = (t, k = 'mal') => { const e = $('.estado', p); e.className = 'estado ' + k; e.textContent = t; };
-    const intentar = async (f, b) => { b.disabled = true; decirEst('', ''); try { await f(); } catch (e) { decirEst(Q.err[e.codigo] || Q.err.otro); } finally { b.disabled = false; } };
+    const p = $('#cta'), { decirEst, intentar } = estados(p);
     if (u && recuperando) {
       p.innerHTML = `<form><h2>${Q.nueva}</h2><label>${Q.clave}<input id="cl" type="password" minlength="8" required autocomplete="new-password"></label><button class="b n">${Q.cambiar}</button><p class="estado" role="status"></p></form>`;
       $('form', p).onsubmit = e => { e.preventDefault(); intentar(async () => { await C.cambiarClave($('#cl').value); recuperando = false; decirEst(Q.cambiada, 'si'); }, $('button', p)); };
@@ -354,13 +354,13 @@ const PANTALLAS = {
       $('#bor').onclick = () => abre(true); $('#no').onclick = () => abre(false);
       $('#si').onclick = e => intentar(async () => { await C.borrarCuenta(); pintar(); }, e.target);
     } else {
-      p.innerHTML = `<p>${Q.p}</p><form><label>${Q.mail}<input id="ml" type="email" required autocomplete="email"></label><label>${Q.clave}<input id="cl" type="password" minlength="8" required autocomplete="current-password"></label><div class="fila"><button class="b n" value="entrar">${Q.entrar}</button><button class="b" value="crear">${Q.crear}</button></div><button type="button" class="enlace" style="justify-self:start" id="olv">${Q.olvide}</button><p class="estado" role="status"></p></form>`;
-      $('form', p).onsubmit = e => { e.preventDefault(); const b = e.submitter || $('button', p); intentar(async () => { const r = await C[b.value === 'crear' ? 'crear' : 'entrar']($('#ml').value.trim(), $('#cl').value); if (r === 'confirmar') decirEst(Q.confirmar, 'si'); else { await cargarIdioma(); pintar(); } }, b); };
-      $('#olv').onclick = e => { if (!$('#ml').reportValidity()) return; intentar(async () => { await C.recuperar($('#ml').value.trim()); decirEst(Q.enviado, 'si'); }, e.target); };
+      formCuenta(p, () => pintar());
     }
   },
 };
-const MADRE = { leccion: 'camino', acorde: 'acordes', cancion: 'canciones', tab: 'tabs' };
+const B = biblioteca(Object.assign(X, { volverAlDia: x => V.util.volverAlDia(x) })), V = viaje(Object.assign(X, B.util));
+{ const { util: _, ...b } = B, { util: __, ...v } = V; Object.assign(PANTALLAS, b, v); }
+const MADRE = { leccion: 'teoria', lecciones: 'teoria', escala: 'teoria', escalas: 'teoria', acorde: 'acordes', cambio: 'acordes', vuelta: 'acordes', cancion: 'canciones', tab: 'canciones', tabs: 'canciones', mias: 'canciones', grabar: 'canciones', region: 'camino', dia: 'camino', empezar: 'camino', personaje: 'camino' };
 
 function ir(h) { if (location.hash === h) pintar(); else location.hash = h; }
 function pintar() {
@@ -370,11 +370,13 @@ function pintar() {
   $('#nav').innerHTML = SECCIONES.map(s => `<a href="#${s}" ${s === act ? 'aria-current="page"' : ''}>${T.nav[s]}</a>`).join('');
   $('#ircuenta').textContent = T.nav.cuenta; $('#ircuenta').classList.toggle('on', !!C.usuario());
   $('#pie').innerHTML = `<span>${T.pie}</span> <a href="privacidad.html#${C.ajustes.idioma}">${T.privacidad}</a>`; $('#idioma').value = C.ajustes.idioma;
+  $('#hoy').innerHTML = ['camino', 'region', 'dia', 'empezar'].includes(nombre) ? '' : V.util.barra();
   PANTALLAS[nombre](i < 0 ? '' : h.slice(i + 1));
 }
 async function cargarIdioma() {
   if (!IDIOMAS[C.ajustes.idioma]) C.ajustes.idioma = (navigator.languages || []).map(l => l.slice(0, 2)).find(l => IDIOMAS[l]) || 'en';
-  T = (await import(`../textos/${C.ajustes.idioma}.js`)).default; document.documentElement.lang = C.ajustes.idioma;
+  const l = C.ajustes.idioma, [base, m, teoria] = (await Promise.all([import(`../textos/${l}.js`), import(`../textos/mas/${l}.js`), import(`../textos/teoria/${l}.js`)])).map(x => x.default);
+  T = { ...base, m, teoria, nav: { ...base.nav, teoria: m.nav } }; document.documentElement.lang = C.ajustes.idioma;
 }
 async function idioma(l) { C.ajustar({ idioma: l }); await cargarIdioma(); pintar(); }
 
@@ -385,10 +387,10 @@ vista.addEventListener('click', e => {
 $('#idioma').innerHTML = Object.entries(IDIOMAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 $('#idioma').onchange = e => idioma(e.target.value);
 addEventListener('hashchange', () => { pintar(); scrollTo(0, 0); vista.focus({ preventScroll: true }); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) limpiar.splice(0).forEach(f => f()); else if ($('#util')) pintar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) limpiar.splice(0).forEach(f => f()); else if ($('#util, #mapa, #crea')) pintar(); });
 
 const tipo = await C.enlaceDeCorreo();
 await cargarIdioma();
 if (tipo === 'recovery') { recuperando = true; history.replaceState(null, '', '#cuenta'); }
 pintar();
-if (!tipo) C.sincronizar().then(async () => { if (C.usuario()) { await cargarIdioma(); if (!$('#util') && !$('form')) pintar(); } }).catch(() => {});
+if (!tipo) C.sincronizar().then(async () => { if (C.usuario()) { await cargarIdioma(); if (!$('#util, form, .empezar, #crea')) pintar(); } }).catch(() => {});

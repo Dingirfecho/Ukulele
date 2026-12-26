@@ -34,11 +34,20 @@ export function dedos(acorde) {
   return t.map((f, i) => f ? `<circle cx="${(traste(f) + traste(f - 1)) / 2 + 2}" cy="${yCuerda(i)}" r="16"/><text x="${(traste(f) + traste(f - 1)) / 2 + 2}" y="${yCuerda(i) + 6}">${d[i]}</text>` : '').join('');
 }
 
-export function diagrama(acorde, zurdo) {
-  const { t, d } = ACORDES[acorde], x = i => 18 + (zurdo ? 3 - i : i) * 22;
+// Cuatro trastes. Si la posición va más arriba, el número de la derecha dice en qué traste empieza el dibujo.
+export function diagrama(acorde, zurdo, pos = ACORDES[acorde]) {
+  const { t, d } = pos, x = i => 18 + (zurdo ? 3 - i : i) * 22, pis = t.filter(Boolean), base = Math.max(0, ...pis) > 4 ? Math.min(...pis) : 1, y = f => 24 + (f - base + 1) * 25;
+  const cej = d.map((n, i) => n === 1 && t[i] ? i : -1).filter(i => i >= 0), barra = cej.length > 1 && new Set(cej.map(i => t[i])).size === 1 ? `<path class="cej" d="M${x(cej[0])},${y(t[cej[0]]) - 12.5}H${x(cej.at(-1))}"/>` : '';
   return `<svg class="dia" viewBox="0 0 102 134" role="img" aria-label="${acorde}: ${t.join(' ')}">
-    <path class="nut" d="M18,24H84"/><path class="rej" d="${[0, 1, 2, 3].map(i => `M${18 + i * 22},24V124`).join('')}${[1, 2, 3, 4].map(n => `M18,${24 + n * 25}H84`).join('')}"/>
-    ${t.map((f, i) => f ? `<circle class="p" cx="${x(i)}" cy="${24 + f * 25 - 12.5}" r="10"/><text x="${x(i)}" y="${24 + f * 25 - 8}">${d[i]}</text>` : `<circle class="aire" cx="${x(i)}" cy="13" r="4.5"/>`).join('')}</svg>`;
+    ${base > 1 ? `<text class="base" x="96" y="41">${base}</text>` : '<path class="nut" d="M18,24H84"/>'}<path class="rej" d="${base > 1 ? 'M18,24H84' : ''}${[0, 1, 2, 3].map(i => `M${18 + i * 22},24V124`).join('')}${[1, 2, 3, 4].map(n => `M18,${24 + n * 25}H84`).join('')}"/>${barra}
+    ${t.map((f, i) => f ? `<circle class="p" cx="${x(i)}" cy="${y(f) - 12.5}" r="10"/><text x="${x(i)}" y="${y(f) - 8}">${d[i]}</text>` : `<circle class="aire" cx="${x(i)}" cy="13" r="4.5"/>`).join('')}</svg>`;
+}
+
+// Mástil con los lugares de una escala: [{ cuerda, traste, raiz, texto }]
+export function mastil(puntos, zurdo) {
+  const X = f => { const x = f ? 34 + (f - 0.5) * 46 : 14; return zurdo ? 600 - x : x; }, Y = c => 22 + (3 - c) * 30;
+  return `<svg class="mastil2" viewBox="0 0 600 142"><path class="rej" d="${[0, 1, 2, 3].map(c => `M${zurdo ? 14 : 34},${Y(c)}h552`).join('')}${[...Array(13).keys()].slice(1).map(f => `M${zurdo ? 600 - 34 - f * 46 : 34 + f * 46},22v90`).join('')}"/><path class="nut" d="M${zurdo ? 566 : 34},20v94"/>
+    ${[3, 5, 7, 10, 12].map(f => `<text class="n" x="${X(f)}" y="137">${f}</text>`).join('')}${puntos.map(p => `<g class="${p.raiz ? 'raiz' : ''}" data-c="${p.cuerda}" data-t="${p.traste}"><circle cx="${X(p.traste)}" cy="${Y(p.cuerda)}" r="13"/><text x="${X(p.traste)}" y="${Y(p.cuerda) + 4.5}">${p.texto}</text></g>`).join('')}</svg>`;
 }
 
 export function compasTab(golpes, compas, n) {

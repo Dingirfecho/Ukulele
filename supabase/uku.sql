@@ -6,6 +6,8 @@ create table public.uku_perfiles (
   idioma text not null default 'en' check (idioma in ('en','es','pt','fr','el','hi')),
   zurdo boolean not null default false,
   afinacion text not null default 'alta' check (afinacion in ('alta','baja')),
+  plan jsonb check (plan is null or (jsonb_typeof(plan) = 'object' and pg_column_size(plan) < 20000)),               -- para qué toca, gustos y la canción de cada día
+  personaje jsonb check (personaje is null or (jsonb_typeof(personaje) = 'object' and pg_column_size(personaje) < 6000)),
   creado_en timestamptz not null default now(),
   actualizado_en timestamptz not null default now()
 );

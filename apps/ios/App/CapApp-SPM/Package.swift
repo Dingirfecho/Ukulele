@@ -13,6 +13,9 @@ let package = Package(
     dependencies: [
         .package(name: "capacitor-ios", path: "symlinks/capacitor-ios"),
         .package(name: "CapacitorApp", path: "../../../app/node_modules/@capacitor/app"),
+        .package(name: "CapacitorFilesystem", path: "../../../app/node_modules/@capacitor/filesystem"),
+        .package(name: "CapacitorLocalNotifications", path: "../../../app/node_modules/@capacitor/local-notifications"),
+        .package(name: "CapacitorShare", path: "../../../app/node_modules/@capacitor/share"),
         .package(name: "CapacitorSplashScreen", path: "../../../app/node_modules/@capacitor/splash-screen")
     ],
     targets: [
@@ -21,6 +24,9 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-ios"),
                 .product(name: "CapacitorApp", package: "CapacitorApp"),
+                .product(name: "CapacitorFilesystem", package: "CapacitorFilesystem"),
+                .product(name: "CapacitorLocalNotifications", package: "CapacitorLocalNotifications"),
+                .product(name: "CapacitorShare", package: "CapacitorShare"),
                 .product(name: "CapacitorSplashScreen", package: "CapacitorSplashScreen")
             ]
         )

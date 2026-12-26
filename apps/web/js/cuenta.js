@@ -4,12 +4,17 @@ const URL_BASE = 'https://ybjquedtwkalgtrhovml.supabase.co';
 const SITIO = 'https://dingirfecho.github.io/Ukulele/apps/web/';   // adonde vuelven los enlaces de correo
 const CLAVE = 'sb_publishable_UJtiMmqutYpKaQ0w-MyezQ_RPg1yKlZ';
 
+import { fecha } from './plan.js';
+
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
 
 export const ajustes = { idioma: null, zurdo: false, afinacion: 'alta', ...leer('uku-ajustes', {}) };
 export let hechos = new Set(leer('uku-hechos', []));
 export let puntos = leer('uku-puntos', {});   // mejor puntaje de cada canción
+export let plan = leer('uku-plan', null);          // lo que contestó al empezar y la canción de cada día (plan.js)
+export let personaje = leer('uku-personaje', null);
+export let dias = leer('uku-dias', {});            // día del camino terminado -> fecha
 let sesion = leer('uku-sesion', null);
 
 export const usuario = () => sesion?.user ?? null;
@@ -63,7 +68,7 @@ export async function salir() {
   if (t) await pedir('/auth/v1/logout?scope=local', { token: t }).catch(() => {});
 }
 export async function borrarCuenta() { await tabla('rpc/uku_borrar_cuenta', { cuerpo: {} }); cerrar(); limpiar(); }
-function limpiar() { hechos = new Set(); puntos = {}; guardar('uku-hechos', []); guardar('uku-puntos', {}); }
+function limpiar() { hechos = new Set(); puntos = {}; plan = personaje = null; dias = {}; for (const k of ['hechos', 'puntos', 'plan', 'personaje', 'dias']) guardar('uku-' + k, null); }
 
 // Enlaces de correo (confirmar o recuperar): vuelven con la sesión en el hash.
 export async function enlaceDeCorreo() {
@@ -77,7 +82,7 @@ export async function enlaceDeCorreo() {
   } catch { return null; }
 }
 
-const fila = () => ({ idioma: ajustes.idioma || 'en', zurdo: ajustes.zurdo, afinacion: ajustes.afinacion, actualizado_en: new Date().toISOString() });
+const fila = () => ({ idioma: ajustes.idioma || 'en', zurdo: ajustes.zurdo, afinacion: ajustes.afinacion, actualizado_en: new Date().toISOString(), ...(plan && { plan }), ...(personaje && { personaje, nombre: (personaje.name || '').slice(0, 60) }) });
 const subirAjustes = () => tabla('uku_perfiles?on_conflict=user_id', { cuerpo: { user_id: sesion.user.id, ...fila() }, ...unir });
 
 // Une lo hecho en este aparato con lo guardado en la cuenta; los ajustes de la cuenta ganan.
@@ -85,7 +90,7 @@ export async function sincronizar(nueva = false) {
   if (!sesion) return;
   const yo = sesion.user.id;
   const [perfil, prog] = await Promise.all([
-    tabla('uku_perfiles?select=idioma,zurdo,afinacion', { metodo: 'GET' }), tabla('uku_progreso?select=item,puntaje', { metodo: 'GET' }),
+    tabla('uku_perfiles?select=idioma,zurdo,afinacion,plan,personaje', { metodo: 'GET' }), tabla('uku_progreso?select=item,puntaje,hecho_en', { metodo: 'GET' }),
   ]);
   const alla = new Set(prog.filter(p => p.puntaje == null).map(p => p.item)), faltan = [...hechos].filter(i => !alla.has(i));
   const notas = Object.fromEntries(prog.filter(p => p.puntaje != null).map(p => [p.item.replace('cancion-', ''), p.puntaje]));
@@ -95,7 +100,14 @@ export async function sincronizar(nueva = false) {
   guardar('uku-puntos', puntos);
   if (faltan.length) await tabla('uku_progreso?on_conflict=user_id,item', { cuerpo: faltan.map(item => ({ user_id: yo, item })), ...unir });
   alla.forEach(i => hechos.add(i)); guardar('uku-hechos', [...hechos]);
-  if (perfil[0] && !nueva) { Object.assign(ajustes, perfil[0]); guardar('uku-ajustes', ajustes); } else await subirAjustes();
+  for (const p of prog) { const d = /^dia-(\d+)$/.exec(p.item)?.[1]; if (d) dias[d] ??= fecha(new Date(p.hecho_en)); } guardar('uku-dias', dias);
+  const alla0 = perfil[0]; let falta = !alla0 || nueva;
+  if (alla0 && !nueva) {
+    const { plan: suPlan, personaje: suPj, ...aj } = alla0; Object.assign(ajustes, aj); guardar('uku-ajustes', ajustes);
+    if (suPlan) guardar('uku-plan', plan = suPlan); else falta ||= !!plan;
+    if (suPj) guardar('uku-personaje', personaje = suPj); else falta ||= !!personaje;
+  }
+  if (falta) await subirAjustes();
 }
 
 const subirPuntos = ks => tabla('uku_progreso?on_conflict=user_id,item', { cuerpo: ks.map(k => ({ user_id: sesion.user.id, item: 'cancion-' + k, puntaje: puntos[k] })), ...unir });
@@ -107,7 +119,10 @@ export function ajustar(cambio) {
   Object.assign(ajustes, cambio); guardar('uku-ajustes', ajustes);
   if (sesion) subirAjustes().catch(() => {});
 }
+export function ponerPlan(p) { plan = p; guardar('uku-plan', p); if (sesion) subirAjustes().catch(() => {}); }
+export function ponerPersonaje(p, subir = true) { personaje = p; guardar('uku-personaje', p); if (sesion && subir) subirAjustes().catch(() => {}); }
 export function marcar(item, si = true) {
+  const d = /^dia-(\d+)$/.exec(item)?.[1]; if (d) { if (si) dias[d] ??= fecha(); else delete dias[d]; guardar('uku-dias', dias); }
   si ? hechos.add(item) : hechos.delete(item); guardar('uku-hechos', [...hechos]);
   if (!sesion) return;
   (si ? tabla('uku_progreso?on_conflict=user_id,item', { cuerpo: { user_id: sesion.user.id, item }, ...unir })

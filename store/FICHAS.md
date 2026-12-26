@@ -24,7 +24,8 @@ Sólo si la persona crea una cuenta, que es opcional. Son iguales en las dos tie
 |---|---|---|
 | Correo | Contact Info, Email Address | Información personal, Dirección de correo |
 | Identificador de la cuenta | Identifiers, User ID | Información personal, IDs de usuario |
-| Lecciones hechas, puntajes y ajustes | Usage Data, Product Interaction | Actividad en la app, Interacciones |
+| Nombre del personaje (texto libre) | Contact Info, Name | Información personal, Nombre |
+| Lecciones hechas, plan, puntajes y ajustes | Usage Data, Product Interaction | Actividad en la app, Interacciones |
 
 - Finalidad: funcionamiento de la app (App Functionality; en Google, además, gestión de la cuenta). Vinculados a la persona. **No** se usan para seguimiento ni se comparten.
 - Cifrados en tránsito: sí. Se pueden borrar: sí, en Cuenta, "Borrar mi cuenta". Dirección para pedirlo desde afuera: la página de privacidad.
@@ -47,6 +48,6 @@ Sólo si la persona crea una cuenta, que es opcional. Son iguales en las dos tie
 - **Anuncios:** no.
 - **Clasificación (IARC):** categoría de todas las demás apps. Todo no. **(Federico)**
 - **Público:** 13 años o más. No está dirigida a niños. **(Federico)**
-- **Permisos:** micrófono, para el afinador, los acordes y el puntaje.
+- **Permisos:** micrófono, para el afinador, los acordes, el puntaje y grabarse; notificaciones, para el recordatorio diario que la persona activa.
 - **Apps de salud, noticias, finanzas, gobierno, identificador de publicidad:** no.
 - **Contenido creado con IA, si lo pregunta:** los textos, las traducciones, los ejercicios y el código se hicieron con ayuda de IA. **(Federico)**

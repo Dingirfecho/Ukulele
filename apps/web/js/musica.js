@@ -43,10 +43,13 @@ export const ACORDES = {
   B7:    { t: [2, 3, 2, 2], d: [1, 2, 1, 1] },
 };
 
-const FORMULA = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10] };
+const FORMULA = {
+  '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], maj7: [0, 4, 7, 11], m7: [0, 3, 7, 10], 6: [0, 4, 7, 9], m6: [0, 3, 7, 9], sus2: [0, 2, 7], sus4: [0, 5, 7], '7sus4': [0, 5, 7, 10],
+  dim: [0, 3, 6], dim7: [0, 3, 6, 9], m7b5: [0, 3, 6, 10], aug: [0, 4, 8], 9: [0, 4, 7, 10, 2], add9: [0, 4, 7, 2],
+};
 
 export function partes(acorde) {
-  const m = /^([A-G])([#b]?)(maj7|m7|m|7|)$/.exec(acorde);
+  const m = /^([A-G])([#b]?)(maj7|m7b5|m7|m6|m|7sus4|7|6|9|add9|sus2|sus4|dim7|dim|aug|)$/.exec(acorde);
   return { raiz: (midi(m[1] + m[2] + '4')) % 12, letra: m[1] + m[2], tipo: m[3] };
 }
 export function clases(acorde) {
@@ -58,12 +61,12 @@ export const notasDe = (acorde, afin = 'alta') => ACORDES[acorde].t.map((t, i) =
 // ---------- Rasguidos ----------
 // Cada carácter es una corchea: D abajo, U arriba, - la mano pasa sin tocar.
 export const RASGUIDOS = {
-  abajo:  { 4: 'D-D-D-D-', 3: 'D-D-D-', 6: 'D--D--' },
-  vaiven: { 4: 'D-D-DUDU', 3: 'D-DUDU', 6: 'D-UD-U' },
+  abajo:  { 4: 'D-D-D-D-', 3: 'D-D-D-', 6: 'D--D--', 2: 'D-D-', 9: 'D--D--D--', 12: 'D--D--D--D--' },
+  vaiven: { 4: 'D-D-DUDU', 3: 'D-DUDU', 6: 'D-UD-U', 2: 'D-DU', 9: 'D-UD-UD-U', 12: 'D-UD-UD-UD-U' },
   isla:   { 4: 'D-DU-UDU' },
 };
 // compás -> corcheas por compás y corcheas por pulso
-export const COMPAS = { 4: { largo: 8, pulso: 2 }, 3: { largo: 6, pulso: 2 }, 6: { largo: 6, pulso: 3 } };
+export const COMPAS = { 4: { largo: 8, pulso: 2 }, 3: { largo: 6, pulso: 2 }, 6: { largo: 6, pulso: 3 }, 2: { largo: 4, pulso: 2 }, 9: { largo: 9, pulso: 3 }, 12: { largo: 12, pulso: 3 } };
 
 // ---------- Canciones (todas de dominio público) ----------
 // Cada compás: [acordes, letra, melodía]. La melodía va en "nota:duración"; u = corcheas por unidad.
@@ -137,7 +140,7 @@ export function leerMelodia(txt, u) {
   let p = 0; const r = [];
   for (const x of txt.split(' ').filter(Boolean)) {
     const [n, d] = x.split(':'); const largo = +d * u;
-    if (n !== 'r') r.push({ en: p, nota: midi(n), largo });
+    if (n !== 'r') r.push({ en: p, nota: /^\d/.test(n) ? +n : midi(n), largo });
     p += largo;
   }
   return { notas: r, largo: p };
@@ -236,6 +239,9 @@ export function cuerda(m, fs, seg = 2.2) {
   for (let i = 0; i <= N; i++) { lp += 0.55 * (azar() - lp); buf[i] = lp; }      // púa blanda: el dedo
   const pos = Math.floor(N * 0.22), ini = buf.slice();
   for (let i = 0; i <= N; i++) buf[i] = ini[i] - ini[(i + pos) % (N + 1)];
+  // El tirón del dedo: un triángulo. Le da la misma fundamental a todas las notas; el ruido solo la deja librada al azar.
+  let rms = 0; for (const v of buf) rms += v * v; rms = Math.sqrt(rms / (N + 1)) || 1;
+  for (let i = 0; i <= N; i++) buf[i] = 0.55 * buf[i] / rms + 1.5 * (i < pos ? i / pos : (N - i) / (N - pos));
   let med = 0; for (const v of buf) med += v; med /= N + 1;
   for (let i = 0; i <= N; i++) buf[i] -= med;
   const g = 0.001 ** (1 / (f * 1.9));                                            // cae 60 dB en 1,9 s
@@ -254,9 +260,16 @@ export function cuerda(m, fs, seg = 2.2) {
 }
 
 // ¿Lo que suena es este acorde? Tolera un empate con un acorde casi igual (C y C7, por ejemplo).
+// Los acordes generados (armonia.js) se comparan contra los de base, no entre ellos: muchos comparten las cuatro notas.
+// Si gana un pariente que comparte tres notas, vale igual cuando la nota que los distingue se oye de verdad.
+const APARTE = {};
 export function coincide(c, acorde) {
-  const p = parecidos(c), yo = p.find(x => x.acorde === acorde);
-  return yo.puntaje > 0.8 && p[0].puntaje - yo.puntaje < 0.015;
+  const p = parecidos(c), base = p.find(x => x.acorde === acorde); let yo = base?.puntaje;
+  if (!base) { const q = APARTE[acorde] ??= plantilla(acorde); yo = q.reduce((s, v, i) => s + v * c[i], 0); }
+  if (yo > 0.8 && p[0].puntaje - yo < 0.015) return true;
+  if (yo < 0.74 || p[0].puntaje - yo > 0.12) return false;
+  const mias = clases(acorde), rival = clases(p[0].acorde), propias = mias.filter(n => !rival.includes(n)), fuerte = Math.max(...c);
+  return mias.length - propias.length >= Math.min(3, rival.length) - (mias.length < 4 ? 1 : 0) && propias.length > 0 && propias.every(n => c[n] > 0.22 * fuerte) && rival.filter(n => !mias.includes(n)).every(n => c[n] < 0.3 * fuerte);
 }
 
 // ---------- Puntaje: cuánto se parece lo que tocó la persona a lo que pide la canción ----------
