@@ -49,5 +49,5 @@ export default {
     ['À trois temps', 'Amazing Grace se compte par trois, comme une valse. Appuyez le premier temps et gardez les deux autres légers.'],
     ['Aloha ʻOe', 'La reine Liliʻuokalani d’Hawaï l’a composée en 1878. Elle réunit tout : quatre accords et la rythmique des îles. Pas de mélodie ici : c’est à vous de chanter.'],
   ],
-  pie: 'Un projet AI-Q',
+  pie: 'Un projet AI-Q', privacidad: 'Confidentialité',
 };

@@ -2,9 +2,12 @@
 import { cuerda, COMPAS } from './musica.js';
 
 let ctx, bus; const cache = new Map();
+// En iPhone, que suene aunque el interruptor esté en silencio, y que el micrófono pueda convivir.
+const sesionAudio = tipo => { try { navigator.audioSession.type = tipo; } catch { /* sólo existe en Safari */ } };
 
 export function audio() {
   if (!ctx) {
+    sesionAudio('playback');
     ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
     const caja = ctx.createBiquadFilter(); caja.type = 'peaking'; caja.frequency.value = 420; caja.gain.value = 5; caja.Q.value = 0.9;
     const aire = ctx.createBiquadFilter(); aire.type = 'lowpass'; aire.frequency.value = 5200;
@@ -79,12 +82,12 @@ export class Reproductor {
 // ---------- Micrófono: el sonido se analiza en el aparato y no se graba ni se envía ----------
 export class Microfono {
   async abrir() {
-    const c = audio();
+    const c = audio(); sesionAudio('play-and-record');
     this.flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     this.fuente = c.createMediaStreamSource(this.flujo);
     this.an = c.createAnalyser(); this.an.fftSize = 16384; this.fuente.connect(this.an);
     this.datos = new Float32Array(16384); this.fs = c.sampleRate;
   }
   leer(n = 16384) { this.an.getFloatTimeDomainData(this.datos); return this.datos.subarray(16384 - n); }
-  cerrar() { this.flujo?.getTracks().forEach(t => t.stop()); this.fuente?.disconnect(); this.flujo = null; }
+  cerrar() { this.flujo?.getTracks().forEach(t => t.stop()); this.fuente?.disconnect(); this.flujo = null; sesionAudio('playback'); }
 }

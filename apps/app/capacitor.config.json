@@ -1,0 +1,11 @@
+{
+  "appId": "fit.aiq.ukepath",
+  "appName": "Uke Path",
+  "webDir": "www",
+  "ios": { "path": "../ios", "contentInset": "never", "backgroundColor": "#F2EFE6" },
+  "android": { "path": "../android", "backgroundColor": "#F2EFE6" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#FF3D00", "showSpinner": false },
+    "SystemBars": { "style": "LIGHT", "initialViewportFitValueHint": "cover" }
+  }
+}

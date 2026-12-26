@@ -49,5 +49,5 @@ export default {
     ['Three-four time', 'Amazing Grace is counted in threes, like a waltz. Lean on the first beat and keep the other two light.'],
     ['Aloha ʻOe', 'Queen Liliʻuokalani of Hawaiʻi wrote it in 1878. It brings everything together: four chords and the island strum. We leave the melody out: you sing it.'],
   ],
-  pie: 'An AI-Q project',
+  pie: 'An AI-Q project', privacidad: 'Privacy',
 };

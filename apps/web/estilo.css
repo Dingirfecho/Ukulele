@@ -86,7 +86,7 @@ input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--naranja); 
 .leccion .cuerpo { font-size: 17px; } .pasos { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: var(--linea); padding-top: 18px; }
 form { display: grid; gap: 14px; max-width: 460px; } form label, .aj label { display: grid; gap: 4px; } input[type=email], input[type=password] { width: 100%; background: #fff; font-size: 16px; } .aj { display: grid; gap: 16px; max-width: 460px; } .aj .chk { display: flex; align-items: center; gap: 10px; }
 .dos { display: grid; gap: 22px; align-items: start; } @media (min-width: 860px) { .dos { grid-template-columns: 1.2fr 1fr; } }
-footer { background: var(--tinta); color: var(--papel); padding: 26px var(--lado); margin-top: 30px; }
+footer { display: flex; flex-wrap: wrap; gap: 8px 28px; background: var(--tinta); color: var(--papel); padding: 26px var(--lado); margin-top: 30px; }
 
 @media (max-width: 859px) {
   nav { position: fixed; inset: auto 0 0; z-index: 6; margin: 0; gap: 0; background: var(--papel); border-top: var(--linea); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -94,7 +94,7 @@ footer { background: var(--tinta); color: var(--papel); padding: 26px var(--lado
   .der { margin-left: auto; } .cab { gap: 12px; padding-block: calc(8px + env(safe-area-inset-top, 0px)) 8px; } footer { padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-width: 600px) {
-  :root { --lado: 16px; } .logo svg { display: none; } #ircuenta { max-width: 96px; font-size: 14px; padding: 0 8px; } .der select { width: 62px; }
+  :root { --lado: 16px; } .logo svg { display: none; } #ircuenta { max-width: none; font-size: 13.5px; padding: 0 7px; } .der select { width: 62px; }
   .vivo { grid-template-columns: 1fr 1fr; gap: 12px; } .vivo .dia { max-width: 112px; } .vivo .der2 { grid-column: 1/-1; } .golpes { flex-wrap: nowrap; gap: 4px; } .golpes span { height: 54px; font-size: 20px; }
   .compases { grid-template-columns: 1fr 1fr; } .grilla { grid-template-columns: repeat(3, 1fr); gap: 10px; } .unacorde { grid-template-columns: 112px 1fr; gap: 14px; } .unacorde .fila .b { width: 100%; } .rep .play { width: 100%; }
 }

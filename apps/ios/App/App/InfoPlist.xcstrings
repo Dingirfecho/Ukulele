@@ -1,0 +1,47 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To hear your ukulele, tune it and check your chords. The sound stays on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para escuchar tu ukelele, afinarlo y revisar tus acordes. El sonido no sale de este dispositivo."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ouvir seu ukulele, afiná-lo e verificar seus acordes. O som não sai deste aparelho."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour écouter votre ukulélé, l’accorder et vérifier vos accords. Le son ne quitte pas cet appareil."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για να ακούει το γιουκαλίλι σου, να το κουρδίζει και να ελέγχει τις συγχορδίες. Ο ήχος μένει σε αυτή τη συσκευή."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका यूकेलेले सुनने, सुर मिलाने और कॉर्ड जाँचने के लिए। आवाज़ इसी डिवाइस पर रहती है।"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

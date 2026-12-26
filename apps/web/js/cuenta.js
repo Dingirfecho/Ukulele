@@ -1,6 +1,7 @@
 // Progreso en el aparato y, si la persona tiene cuenta, copia en Supabase.
 // La clave es la pública: lo que protege los datos son las políticas de cada tabla (supabase/uku.sql).
 const URL_BASE = 'https://ybjquedtwkalgtrhovml.supabase.co';
+const SITIO = 'https://dingirfecho.github.io/Ukulele/apps/web/';   // adonde vuelven los enlaces de correo
 const CLAVE = 'sb_publishable_UJtiMmqutYpKaQ0w-MyezQ_RPg1yKlZ';
 
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
@@ -54,7 +55,7 @@ export async function entrar(email, password) {
   abrir(await pedir('/auth/v1/token?grant_type=password', { cuerpo: { email, password } }));
   await sincronizar(); return 'dentro';
 }
-export const recuperar = email => pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { cuerpo: { email } });
+export const recuperar = email => pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent(SITIO), { cuerpo: { email } });
 export async function cambiarClave(password) { await pedir('/auth/v1/user', { metodo: 'PUT', cuerpo: { password }, token: await token() }); }
 export async function salir() {
   const t = await token().catch(() => null); cerrar(); limpiar();

@@ -49,5 +49,5 @@ export default {
     ['Tres por cuatro', 'Amazing Grace se cuenta de a tres, como un vals. Apoyá el primer pulso y dejá livianos los otros dos.'],
     ['Aloha ʻOe', 'La compuso la reina Liliʻuokalani de Hawái en 1878. Junta todo: cuatro acordes y rasguido de isla. No le ponemos melodía: cantala vos.'],
   ],
-  pie: 'Un proyecto de AI-Q',
+  pie: 'Un proyecto de AI-Q', privacidad: 'Privacidad',
 };

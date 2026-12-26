@@ -267,7 +267,7 @@ function pintar() {
   const act = MADRE[nombre] || nombre;
   $('#nav').innerHTML = SECCIONES.map(s => `<a href="#${s}" ${s === act ? 'aria-current="page"' : ''}>${T.nav[s]}</a>`).join('');
   $('#ircuenta').textContent = T.nav.cuenta; $('#ircuenta').classList.toggle('on', !!C.usuario());
-  $('#pie').textContent = T.pie; $('#idioma').value = C.ajustes.idioma;
+  $('#pie').innerHTML = `<span>${T.pie}</span> <a href="privacidad.html#${C.ajustes.idioma}">${T.privacidad}</a>`; $('#idioma').value = C.ajustes.idioma;
   PANTALLAS[nombre](i < 0 ? '' : h.slice(i + 1));
 }
 async function cargarIdioma() {
