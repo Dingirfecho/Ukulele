@@ -13,6 +13,7 @@ create table public.uku_progreso (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   item text not null check (item ~ '^[a-z0-9-]{1,40}$'),
   hecho_en timestamptz not null default now(),
+  puntaje smallint check (puntaje between 0 and 100),   -- sólo en las canciones: el mejor
   primary key (user_id, item)
 );
 alter table public.uku_perfiles enable row level security;

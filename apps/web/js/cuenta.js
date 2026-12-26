@@ -9,6 +9,7 @@ const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : loca
 
 export const ajustes = { idioma: null, zurdo: false, afinacion: 'alta', ...leer('uku-ajustes', {}) };
 export let hechos = new Set(leer('uku-hechos', []));
+export let puntos = leer('uku-puntos', {});   // mejor puntaje de cada canción
 let sesion = leer('uku-sesion', null);
 
 export const usuario = () => sesion?.user ?? null;
@@ -62,7 +63,7 @@ export async function salir() {
   if (t) await pedir('/auth/v1/logout?scope=local', { token: t }).catch(() => {});
 }
 export async function borrarCuenta() { await tabla('rpc/uku_borrar_cuenta', { cuerpo: {} }); cerrar(); limpiar(); }
-function limpiar() { hechos = new Set(); guardar('uku-hechos', []); }
+function limpiar() { hechos = new Set(); puntos = {}; guardar('uku-hechos', []); guardar('uku-puntos', {}); }
 
 // Enlaces de correo (confirmar o recuperar): vuelven con la sesión en el hash.
 export async function enlaceDeCorreo() {
@@ -84,14 +85,24 @@ export async function sincronizar(nueva = false) {
   if (!sesion) return;
   const yo = sesion.user.id;
   const [perfil, prog] = await Promise.all([
-    tabla('uku_perfiles?select=idioma,zurdo,afinacion', { metodo: 'GET' }), tabla('uku_progreso?select=item', { metodo: 'GET' }),
+    tabla('uku_perfiles?select=idioma,zurdo,afinacion', { metodo: 'GET' }), tabla('uku_progreso?select=item,puntaje', { metodo: 'GET' }),
   ]);
-  const alla = new Set(prog.map(p => p.item)), faltan = [...hechos].filter(i => !alla.has(i));
+  const alla = new Set(prog.filter(p => p.puntaje == null).map(p => p.item)), faltan = [...hechos].filter(i => !alla.has(i));
+  const notas = Object.fromEntries(prog.filter(p => p.puntaje != null).map(p => [p.item.replace('cancion-', ''), p.puntaje]));
+  const mejores = Object.keys(puntos).filter(k => !(notas[k] >= puntos[k]));
+  if (mejores.length) await subirPuntos(mejores);
+  for (const k in notas) puntos[k] = Math.max(notas[k], puntos[k] ?? 0);
+  guardar('uku-puntos', puntos);
   if (faltan.length) await tabla('uku_progreso?on_conflict=user_id,item', { cuerpo: faltan.map(item => ({ user_id: yo, item })), ...unir });
   alla.forEach(i => hechos.add(i)); guardar('uku-hechos', [...hechos]);
   if (perfil[0] && !nueva) { Object.assign(ajustes, perfil[0]); guardar('uku-ajustes', ajustes); } else await subirAjustes();
 }
 
+const subirPuntos = ks => tabla('uku_progreso?on_conflict=user_id,item', { cuerpo: ks.map(k => ({ user_id: sesion.user.id, item: 'cancion-' + k, puntaje: puntos[k] })), ...unir });
+export function puntuar(k, p) {   // guarda sólo si mejora
+  if (p <= (puntos[k] ?? -1)) return;
+  puntos[k] = p; guardar('uku-puntos', puntos); if (sesion) subirPuntos([k]).catch(() => {});
+}
 export function ajustar(cambio) {
   Object.assign(ajustes, cambio); guardar('uku-ajustes', ajustes);
   if (sesion) subirAjustes().catch(() => {});

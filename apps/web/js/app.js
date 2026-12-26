@@ -1,4 +1,4 @@
-import { ACORDES, AFINACION, CANCIONES, COMPAS, RASGUIDOS, partes, notasDe, acordesDe, leerMelodia, altura, cuerdaCercana, croma, coincide } from './musica.js';
+import { ACORDES, AFINACION, CANCIONES, COMPAS, RASGUIDOS, partes, notasDe, acordesDe, leerMelodia, altura, cuerdaCercana, croma, coincide, ataques, puntuar, MINIMO, MAXIMO } from './musica.js';
 import { TABS, GENEROS, leerTab, notasGolpe } from './tabs.js';
 import { pulsar, rasguear, Reproductor, Microfono } from './sonido.js';
 import { ukelele, dedos, diagrama, compasTab, yCuerda } from './dibujos.js';
@@ -25,7 +25,13 @@ const LECCIONES = [
   { pista: vuelta(['C', 'C', 'C', 'C'], 'isla', 72) }, { cancion: 'saints', bpm: 92 }, { cancion: 'grace' }, { cancion: 'aloha' },
 ];
 const hecho = id => C.hechos.has(id);
-const proxima = () => LECCIONES.findIndex((_, i) => !hecho('leccion-' + (i + 1))) + 1;
+// Una canción se pasa con 2/3 del puntaje máximo; la que sigue queda cerrada hasta entonces.
+const KS = Object.keys(CANCIONES), pasada = k => (C.puntos[k] ?? 0) >= MINIMO;
+const llave = k => { const a = KS[KS.indexOf(k) - 1]; return a && !pasada(a) && !pasada(k) ? a : null; };   // canción que falta para abrir k
+const traba = n => LECCIONES.findIndex((L, i) => i < n - 1 && L.cancion && !pasada(L.cancion)) + 1;          // lección que falta para abrir la n
+const lista = n => { const c = LECCIONES[n - 1].cancion; return hecho('leccion-' + n) && (!c || pasada(c)); };
+const proxima = () => LECCIONES.findIndex((_, i) => !lista(i + 1)) + 1;
+const con = (t, d) => t.replace(/\{(\w)\}/g, (_, k) => d[k]);
 
 // ---------- Ukelele que se toca ----------
 function montarUke(el, acorde) {
@@ -121,19 +127,19 @@ function mandos(bpm, extra) {
 function conectar(el, rep, alParar) {
   const play = $('.play', el), bpm = $('#bpm', el);
   rep.alParar = () => { play.textContent = T.rep.tocar; play.classList.replace('n', 'a'); alParar(); };
-  play.onclick = () => { if (rep.sonando) return rep.parar(); rep.tocar(); play.textContent = T.rep.parar; play.classList.replace('a', 'n'); };
+  play.onclick = () => { if (rep.sonando) return rep.parar(); el.dispatchEvent(new Event('ensayo')); rep.tocar(); play.textContent = T.rep.parar; play.classList.replace('a', 'n'); };
   bpm.oninput = () => { rep.bpm = +bpm.value; $('#vb', el).textContent = bpm.value; };
   $('#clic', el).onchange = e => { rep.clics = e.target.checked; };
   limpiar.push(() => rep.parar());
 }
 const aLaVista = e => { const r = e.getBoundingClientRect(); if (r.bottom > innerHeight - 90 || r.top < 80) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
 
-function montarPista(el, p, bpm = p.bpm) {
+function montarPista(el, p, bpm = p.bpm, cancion = null, alPuntuar) {
   const R = T.rep, { largo } = COMPAS[p.compas], hayMel = p.compases.some(c => c[2]), hayLetra = p.compases.some(c => c[1]);
   const acs = p.compases.map(c => c[0].split(' ')), en = i => { const a = acs[Math.floor(i / largo)]; return a[Math.floor((i % largo) / (largo / a.length))]; };
   const total = largo * acs.length, op = Object.keys(RASGUIDOS).filter(r => RASGUIDOS[r][p.compas]);
   let ras = p.rasguido, ver = '';
-  el.innerHTML = `<div class="panel rep">${mandos(bpm, `<label>${R.rasguido} <select id="ras">${op.map(o => `<option value="${o}">${R[o]}</option>`).join('')}</select></label>${hayMel ? `<label><input type="checkbox" id="mel" checked>${R.melodia}</label>` : ''}<label><input type="checkbox" id="guia" checked>${R.guia}</label>`)}
+  el.innerHTML = `<div class="panel rep">${mandos(bpm, `<label>${R.rasguido} <select id="ras">${op.map(o => `<option value="${o}">${R[o]}</option>`).join('')}</select></label>${hayMel ? `<label><input type="checkbox" id="mel" checked>${R.melodia}</label>` : ''}<label><input type="checkbox" id="guia" checked>${R.guia}</label>`)}${cancion ? `<div class="punt"><div class="fila"><button class="b n medir">${T.pun.medir}</button><b class="marca"></b></div><p class="chico">${con(T.pun.como, { m: MAXIMO, n: MINIMO })}</p><div class="res" role="status"></div></div>` : ''}
     <div class="vivo"><div class="ac ahora"><small>${R.ahora}</small><div></div></div><div class="ac sigue"><small>${R.sigue}</small><div></div></div><div class="der2 golpes"></div></div>
     <div class="compases">${p.compases.map((c, i) => `<div class="com" data-b="${i}"><b>${acs[i].map(a => `<span>${a}</span>`).join('')}</b>${hayLetra ? c[1] : ''}</div>`).join('')}</div></div>`;
   const patron = () => RASGUIDOS[ras][p.compas];
@@ -157,6 +163,45 @@ function montarPista(el, p, bpm = p.bpm) {
   conectar(el, rep, () => { $$('.on', el).forEach(x => x.classList.remove('on')); cuadro(0); });
   $('#ras', el).value = ras; $('#ras', el).onchange = e => { ras = e.target.value; golpes(); rep.poner(eventos()); };
   golpes(); cuadro(0);
+  if (cancion) montarPuntaje(el, rep, { cancion, alPuntuar, acorde: en, golpea: i => patron()[i % largo] !== '-', pulso: COMPAS[p.compas].pulso, largo, total });
+}
+
+// Escucha una vuelta entera y le pone puntaje.
+function montarPuntaje(el, rep, { cancion, alPuntuar, acorde, golpea, pulso, largo, total }) {
+  const P = T.pun, b = $('.medir', el), res = $('.res', el), marca = $('.marca', el), coms = $$('.com', el), pc = largo / pulso; let parar = null;
+  const mejor = () => { marca.textContent = cancion in C.puntos ? `${P.mejor}: ${C.puntos[cancion]} / ${MAXIMO}` : ''; };
+  const borrar = () => { res.innerHTML = ''; coms.forEach(c => c.classList.remove('bien', 'mal')); mejor(); };
+  const antes = rep.alParar;
+  rep.alParar = () => { antes(); parar?.(); parar = null; b.textContent = P.medir; el.classList.remove('oyendo'); mejor(); };
+  el.addEventListener('ensayo', borrar); mejor();
+  const pinta = r => coms.forEach((c, k) => {
+    const d = r.detalle.slice(k * pc, (k + 1) * pc), suma = f => d.reduce((s, x) => s + f(x), 0); if (!d.length) return;
+    const ok = suma(x => x.acorde) >= pc / 2 && suma(x => x.bien) >= suma(x => x.golpes) / 2; c.classList.toggle('bien', ok); c.classList.toggle('mal', !ok);
+  });
+  b.onclick = async () => {
+    if (parar) return rep.parar();
+    rep.parar(); borrar(); b.disabled = true;
+    const oido = { vol: [], lecturas: [] }, tiempos = [];
+    const cierra = await escuchar(m => { if (tiempos.length > largo) m.anotar(oido); }, () => { res.innerHTML = `<p class="estado mal">${P.nomic}</p>`; });
+    b.disabled = false; if (!cierra) return;
+    parar = cierra; b.textContent = T.rep.parar; el.classList.add('oyendo');
+    const cuenta = hasta => {   // puntaje de las primeras "hasta" corcheas
+      const t = i => tiempos[i + largo] ?? tiempos.at(-1) + rep.corchea, is = [...Array(hasta).keys()];
+      return puntuar({ golpes: is.filter(golpea).map(t), pulsos: is.filter(i => i % pulso === 0).map(i => ({ t: t(i), fin: t(i + pulso), acorde: acorde(i) })), ataques: ataques(oido.vol), lecturas: oido.lecturas });
+    };
+    rep.tocar({
+      alAgendar(i, t) { tiempos.push(t); if (i > largo && i % largo === largo - 1) { const r = cuenta(i + 1 - largo); pinta(r); marca.textContent = `${P.vas} ${r.total}`; } },
+      alFin() {
+        const r = cuenta(total), si = r.total >= MINIMO;
+        if (!r.oido) { res.innerHTML = `<p class="estado mal">${P.nada}</p>`; return; }
+        pinta(r); C.puntuar(cancion, r.total);
+        res.innerHTML = `<div class="nota ${si ? 'si' : ''}"><b>${r.total}</b><span>/ ${MAXIMO}</span></div><div class="det"><p class="estado ${si ? 'si' : 'mal'}">${si ? P.pasa : con(P.falta, { n: MINIMO - r.total })}</p>
+          ${[['acordes', T.nav.acordes], ['ritmo', P.ritmo]].map(([k, n]) => `<div class="barra"><span>${n}</span><i><u style="width:${r[k]}%"></u></i><span>${r[k]}%</span></div>`).join('')}${r.total < 90 ? `<p class="chico">${r.acordes <= r.ritmo ? P.masAcordes : P.masRitmo}</p>` : ''}</div>`;
+        aLaVista(res); alPuntuar();
+      },
+    });
+    aLaVista($('.vivo', el));
+  };
 }
 
 function montarTab(el, tab) {
@@ -182,25 +227,33 @@ const botonHecho = (id, sigue) => hecho(id)
   : `<button class="b n" data-hecho="${id}" data-ir="${sigue}">${T.hecho}</button>`;
 const cabeza = (volver, texto) => `<a class="chico" href="${volver}">← ${texto}</a>`;
 
+const CANDADO = '<svg class="cand" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 9V6a4 4 0 0 1 8 0v3"/><rect x="4" y="9" width="12" height="8"/></svg>';
+const cerrada = (volver, seccion, h, texto) => { vista.innerHTML = `<section>${cabeza(volver, seccion)}<h1>${T.pun.cerrada}</h1><p>${con(T.pun.abre, { n: MINIMO, c: texto })}</p><div><a class="b n" href="${h}">${texto}</a></div></section>`; };
+// Al pie de una canción: se sigue sólo con el puntaje mínimo.
+const paso = (id, k, sigue) => !pasada(k) ? `<div class="fila"><span class="chico">${con(T.pun.pide, { n: MINIMO })}</span><button class="b n" disabled>${T.siguiente}</button></div>`
+  : id && !hecho(id) ? `<button class="b n" data-hecho="${id}" data-ir="${sigue}">${T.hecho}</button>` : `<a class="b n" href="${sigue}">${T.siguiente}</a>`;
+
 const PANTALLAS = {
   camino() {
-    const n = proxima(), algo = LECCIONES.some((_, i) => hecho('leccion-' + (i + 1)));
+    const n = proxima(), algo = LECCIONES.some((_, i) => lista(i + 1));
     vista.innerHTML = `<section class="hero"><div class="tx"><h1>${T.hero.t}</h1><p>${T.hero.p}</p><div class="fila"><a class="b n" href="#leccion-${n || 1}">${!n ? T.hero.fin : algo ? T.hero.seguir + T.l[n - 1][0] : T.hero.ir}</a><a class="b" href="#afinador">${T.nav.afinador}</a></div></div></section>
       <div class="banda" id="uke">${ukelele()}</div><div class="chips">${['C', 'Am', 'F', 'G7'].map((a, i) => `<button class="b ${i ? '' : 'on'}" data-a="${a}" aria-pressed="${!i}">${a}</button>`).join('')}</div>
-      <section><h2>${T.camino.t}</h2><div class="etapas">${T.camino.etapas.map((e, k) => `<div class="etapa"><h3>${e}</h3>${[0, 1, 2, 3].map(j => { const i = k * 4 + j + 1; return `<a class="lec ${hecho('leccion-' + i) ? 'hecho' : i === n ? 'toca' : ''}" href="#leccion-${i}"><span class="pt">${hecho('leccion-' + i) ? '✓' : i}</span>${T.l[i - 1][0]}</a>`; }).join('')}</div>`).join('')}</div></section>
+      <section><h2>${T.camino.t}</h2><div class="etapas">${T.camino.etapas.map((e, k) => `<div class="etapa"><h3>${e}</h3>${[0, 1, 2, 3].map(j => { const i = k * 4 + j + 1; return `<a class="lec ${traba(i) ? 'cerrado' : lista(i) ? 'hecho' : i === n ? 'toca' : ''}" href="#leccion-${i}"><span class="pt">${traba(i) ? CANDADO : lista(i) ? '✓' : i}</span>${T.l[i - 1][0]}</a>`; }).join('')}</div>`).join('')}</div></section>
       <section><h2>${T.tabs.t}</h2><p>${T.tabs.p}</p><div class="gen">${GENEROS.map(g => `<a href="#tabs-${g}">${T.tabs.g[g]}</a>`).join('')}</div></section>`;
     const u = montarUke($('#uke'), 'C');
     $$('[data-a]').forEach(b => b.onclick = () => { $$('[data-a]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); u.poner(b.dataset.a); u.rasguea(); });
   },
   leccion(n) {
-    n = Math.min(16, Math.max(1, +n || 1)); const L = LECCIONES[n - 1], [t, p] = T.l[n - 1], id = 'leccion-' + n;
+    n = Math.min(16, Math.max(1, +n || 1)); const L = LECCIONES[n - 1], [t, p] = T.l[n - 1], id = 'leccion-' + n, tr = traba(n);
+    if (tr) return cerrada('#camino', T.camino.t, '#leccion-' + tr, T.l[tr - 1][0]);
+    const sigue = n < 16 ? '#leccion-' + (n + 1) : '#tabs', pie = () => L.cancion ? paso(id, L.cancion, sigue) : botonHecho(id, sigue);
     vista.innerHTML = `<section class="leccion">${cabeza('#camino', T.camino.t)}<div style="display:grid;gap:14px"><p class="chico">${T.camino.leccion} ${n} / 16 · ${T.camino.etapas[Math.floor((n - 1) / 4)]}</p><h1>${t}</h1><p class="cuerpo">${p}</p></div><div id="util" style="display:grid;gap:22px"></div>
-      <div class="pasos">${n > 1 ? `<a class="b" href="#leccion-${n - 1}">${T.anterior}</a>` : '<span></span>'}${botonHecho(id, n < 16 ? '#leccion-' + (n + 1) : '#tabs')}</div></section>`;
+      <div class="pasos">${n > 1 ? `<a class="b" href="#leccion-${n - 1}">${T.anterior}</a>` : '<span></span>'}<div id="paso">${pie()}</div></div></section>`;
     const u = $('#util');
     if (L.partes) { u.innerHTML = `<div class="panel partes">${ukelele(T.partes)}</div>`; montarUke(u); }
     if (L.afinador) montarAfinador(u);
     if (L.acorde) montarAcorde(u, L.acorde);
-    if (L.cancion) montarPista(u, CANCIONES[L.cancion], L.bpm);
+    if (L.cancion) montarPista(u, CANCIONES[L.cancion], L.bpm, L.cancion, () => { $('#paso').innerHTML = pie(); });
     if (L.pista) montarPista(u, L.pista);
   },
   afinador() { vista.innerHTML = `<section><h1>${T.afinador.t}</h1><p>${T.afinador.p}</p><div id="util" style="display:grid;gap:22px"></div></section>`; montarAfinador($('#util')); },
@@ -214,14 +267,15 @@ const PANTALLAS = {
     montarAcorde($('#util'), a);
   },
   canciones() {
-    const ks = Object.keys(CANCIONES), sig = ks.find(k => !hecho('cancion-' + k));
-    vista.innerHTML = `<section><h1>${T.canciones.t}</h1><p>${T.canciones.p}</p><div class="lista">${ks.map(k => { const c = CANCIONES[k]; return `<a class="item ${hecho('cancion-' + k) ? 'hecho' : k === sig ? 'toca' : ''}" href="#cancion-${k}"><h3>${c.titulo}</h3><b>${acordesDe(c).join(' · ')}</b><span class="chico">${c.origen}${hecho('cancion-' + k) ? ' · ' + T.yaHecho : ''}</span></a>`; }).join('')}</div></section>`;
+    const sig = KS.find(k => !pasada(k));
+    vista.innerHTML = `<section><h1>${T.canciones.t}</h1><p>${T.canciones.p}</p><div class="lista">${KS.map(k => { const c = CANCIONES[k], a = llave(k); return `<a class="item ${a ? 'cerrado' : pasada(k) ? 'hecho' : k === sig ? 'toca' : ''}" href="#cancion-${k}"><h3>${c.titulo}</h3><b>${acordesDe(c).join(' · ')}</b><span class="chico">${a ? CANDADO + ' ' + con(T.pun.abre, { n: MINIMO, c: CANCIONES[a].titulo }) : c.origen}</span>${k in C.puntos ? `<span class="pts">${C.puntos[k]} / ${MAXIMO}</span>` : ''}</a>`; }).join('')}</div></section>`;
   },
   cancion(k) {
     const c = CANCIONES[k]; if (!c) return ir('#canciones');
-    const ks = Object.keys(CANCIONES), s = ks[ks.indexOf(k) + 1];
-    vista.innerHTML = `<section>${cabeza('#canciones', T.canciones.t)}<h1>${c.titulo}</h1><p class="chico">${c.origen}</p><div id="util"></div><div class="pasos"><span></span>${botonHecho('cancion-' + k, s ? '#cancion-' + s : '#canciones')}</div></section>`;
-    montarPista($('#util'), c);
+    const s = KS[KS.indexOf(k) + 1], a = llave(k), pie = () => paso(null, k, s ? '#cancion-' + s : '#canciones');
+    if (a) return cerrada('#canciones', T.canciones.t, '#cancion-' + a, CANCIONES[a].titulo);
+    vista.innerHTML = `<section>${cabeza('#canciones', T.canciones.t)}<h1>${c.titulo}</h1><p class="chico">${c.origen}</p><div id="util"></div><div class="pasos"><span></span><div id="paso">${pie()}</div></div></section>`;
+    montarPista($('#util'), c, c.bpm, k, () => { $('#paso').innerHTML = pie(); });
   },
   tabs(g) {
     g = TABS[g] ? g : GENEROS[0]; const sig = TABS[g].findIndex((_, i) => !hecho(`tab-${g}-${i + 1}`));

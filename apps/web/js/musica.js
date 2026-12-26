@@ -258,3 +258,52 @@ export function coincide(c, acorde) {
   const p = parecidos(c), yo = p.find(x => x.acorde === acorde);
   return yo.puntaje > 0.8 && p[0].puntaje - yo.puntaje < 0.015;
 }
+
+// ---------- Puntaje: cuánto se parece lo que tocó la persona a lo que pide la canción ----------
+export const MAXIMO = 100, MINIMO = Math.ceil(MAXIMO * 2 / 3);
+export const PASO = 0.01;                                                        // un dato de volumen cada 10 ms
+
+// Volumen de los agudos de un tramo: sube de golpe cada vez que se rasguea.
+export function brillo(x, a, b) {
+  let e = 0; for (let i = Math.max(1, a); i < b; i++) { const d = x[i] - x[i - 1]; e += d * d; }
+  return Math.sqrt(e / Math.max(1, b - a));
+}
+
+// Volúmenes [{ t, v }] -> momento de cada rasguido. Las cuatro cuerdas de un rasguido cuentan una vez.
+export function ataques(vol) {
+  const r = [], orden = vol.map(p => p.v).sort((a, b) => a - b), piso = Math.max(0.0006, 0.12 * (orden[Math.floor(orden.length * 0.97)] || 0));
+  for (let i = 3; i < vol.length; i++) {
+    const antes = (vol[i - 3].v + vol[i - 2].v + vol[i - 1].v) / 3;
+    if (vol[i].v > piso && vol[i].v > 1.7 * antes && (!r.length || vol[i].t - r.at(-1) > 0.11)) r.push(vol[i].t);
+  }
+  return r;
+}
+
+// golpes: [t]; pulsos: [{ t, fin, acorde }]; ataques: [t]; lecturas: [{ t, c }] con el croma que termina en t.
+// Sin los acordes no hay puntaje; con los acordes perfectos y sin ritmo se llega a 40. Saltear un acorde de la canción
+// pesa aunque aparezca poco: cuenta tanto el tiempo que suena como cada acorde por separado.
+export function puntuar({ golpes, pulsos, ataques, lecturas }) {
+  if (!golpes.length || !pulsos.length) return null;
+  const sep = golpes.reduce((m, t, i) => i ? Math.min(m, t - golpes[i - 1]) : m, 1), tol = Math.min(0.14, sep * 0.42);
+  const oidos = ataques.filter(t => t > golpes[0] - 0.2 && t < golpes.at(-1) + 0.45);
+  const casar = d => {
+    const usado = new Set(); let error = 0;
+    const da = golpes.map(g => {
+      let k = -1; oidos.forEach((t, i) => { const e = Math.abs(t - d - g); if (e <= tol && !usado.has(i) && (k < 0 || e < Math.abs(oidos[k] - d - g))) k = i; });
+      if (k < 0) return false; usado.add(k); error += Math.abs(oidos[k] - d - g); return true;
+    });
+    return { da, n: usado.size, error, d };
+  };
+  // El micrófono y el parlante llegan tarde, distinto en cada aparato: se descuenta un atraso parejo.
+  let m = casar(0);
+  for (let k = -5; k <= 25; k++) { const x = casar(k / 100); if (x.n > m.n || (x.n === m.n && x.error < m.error - 1e-9)) m = x; }
+  const detalle = pulsos.map(p => {
+    const g = golpes.flatMap((t, i) => t >= p.t - 0.01 && t < p.fin - 0.01 ? [m.da[i]] : []);
+    return { acorde: lecturas.some(l => l.c && l.t > p.t + m.d + 0.2 && l.t < p.fin + m.d + 0.12 && coincide(l.c, p.acorde)), golpes: g.length, bien: g.filter(Boolean).length };
+  });
+  const parte = f => { const q = detalle.filter((_, i) => f(pulsos[i])); return q.filter(d => d.acorde).length / q.length; };
+  const distintos = [...new Set(pulsos.map(p => p.acorde))];
+  const acordes = (parte(() => true) + distintos.reduce((s, a) => s + parte(p => p.acorde === a), 0) / distintos.length) / 2;
+  const ritmo = m.n / (golpes.length + 0.75 * (oidos.length - m.n));             // rasguear de más también resta
+  return { total: Math.round(MAXIMO * acordes * (0.4 + 0.6 * ritmo)), acordes: Math.round(100 * acordes), ritmo: Math.round(100 * ritmo), detalle, oido: oidos.length > 0 && lecturas.some(l => l.c) };
+}

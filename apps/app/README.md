@@ -5,4 +5,4 @@ Envuelven la web (`apps/web`) con [Capacitor](https://capacitorjs.com). Todo va 
 - `npm ci && npm run sync` copia `apps/web` a las dos apps.
 - **Compilar apps** (Actions) compila las dos sin firmar en cada cambio y deja un `.apk` para probar en un Android.
 - **Publicar apps** (Actions, a mano) firma y sube a TestFlight y a Google Play. Necesita los secrets que lista el archivo del workflow, los mismos de las otras apps salvo la clave de Android.
-- El identificador `fit.aiq.ukepath` y el nombre son provisorios hasta la primera subida; después no se cambian.
+- Identificador: `fit.aiq.ukepath`. Nombre: `Uke Path`, elegido por Federico el 26 de diciembre de 2026. Pasos para las tiendas: `PUBLICAR.md`.

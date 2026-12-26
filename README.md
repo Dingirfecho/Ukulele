@@ -1,4 +1,4 @@
-# Ukulele
+# Uke Path
 
 App y plataforma online para aprender ukelele tocando. En seis idiomas: inglés, español, portugués, francés, griego e hindi.
 
@@ -8,6 +8,8 @@ App y plataforma online para aprender ukelele tocando. En seis idiomas: inglés,
 - **Acordes**: 23, con diagrama, sonido y un oído que dice si lo tocaste bien.
 - **Afinador** por micrófono, con Sol agudo o grave.
 - **Cuentas** opcionales para llevar el avance a cualquier aparato.
+
+Online: https://dingirfecho.github.io/Ukulele/ · Tiendas: `PUBLICAR.md` y `store/`
 
 ## Desarrollo
 
