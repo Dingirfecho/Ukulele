@@ -15,6 +15,12 @@ export async function cargar() {
 // Los temas de ahora tienen dueño: sólo llevan acordes, compás y partes (nunca letra ni melodía), en el tono más cómodo.
 export const compasesDe = partes => partes.split(' / ').flatMap(p => { const [, parte, acs, n] = /^([IEPCUTa-d]) (.+?)(?: x(\d+))?$/.exec(p); return Array(+(n || 1)).fill(acs.split(' ')).flat().map((a, i) => [a.replace('+', ' '), i ? '' : parte, '']); });
 export const deAhora = ([id, titulo, artista, anio, lengua, estilo, nivel, compas, bpm, rasguido, tono, partes, fuente, difusion]) => ({ id, titulo, origen: anio ? `${artista}, ${anio}` : artista, fuente, conocida: difusion >= 1000 ? 2 : difusion >= 5 ? 1 : 0, artista, lengua, estilo, nivel, compas, bpm, rasguido, tono, partes, ahora: true, fama: difusion * 1000, melodia: false, letra: false, acordes: [...new Set(compasesDe(partes).flatMap(c => c[0].split(' ')))].map(a => transponer(a, tono)), busca: llano(titulo + ' ' + artista) });
+// La letra de un tema con dueño no se copia: se abre en un sitio de letras, y si ahí no está, en un buscador.
+export const enlacesLetra = f => {
+  if (f.letra || !(f.ahora || f.lengua)) return null;
+  const quien = f.ahora ? f.artista : /^trad/i.test(f.origen) ? '' : f.origen.replace(/,? \d{4}.*$/, ''), q = `${f.titulo} ${quien}`.trim(), palabra = { es: 'letra', pt: 'letra', ca: 'lletra', fr: 'paroles', it: 'testo' }[f.lengua] || 'lyrics';
+  return { sitio: 'https://www.letras.com/?q=' + encodeURIComponent(q), buscador: 'https://www.google.com/search?q=' + encodeURIComponent(`${q} ${palabra}`) };
+};
 export const ficha = id => por?.[id];
 export async function abrir(id) {
   if (CANCIONES[id]) return CANCIONES[id];
