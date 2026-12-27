@@ -1,31 +1,38 @@
 // El cancionero: un índice liviano y las canciones en tandas que se bajan cuando hacen falta.
 import { CANCIONES, acordesDe } from './musica.js';
+import { transponer } from './armonia.js';
 
 const TANDA = 60; let indice = null, por = null; const tandas = {};
 const bajar = async f => { const r = await fetch(new URL('../datos/' + f, import.meta.url)); if (!r.ok) throw new Error(f); return r.json(); };
 export const llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 export async function cargar() {
-  return indice ??= bajar('indice.json').then(v => {
-    const l = v.map(([id, titulo, origen, lengua, estilo, nivel, acordes, compas, bpm, fama, que], i) => ({ id, titulo, origen, lengua, estilo, nivel, acordes: acordes.split(' '), compas, bpm, fama, melodia: !!(que & 1), letra: !!(que & 2), i, busca: llano(titulo + ' ' + origen) }));
+  return indice ??= Promise.all([bajar('indice.json'), bajar('ahora.json')]).then(([v, h]) => {
+    const l = h.map(deAhora).concat(v.map(([id, titulo, origen, lengua, estilo, nivel, acordes, compas, bpm, fama, que], i) => ({ id, titulo, origen, lengua, estilo, nivel, acordes: acordes.split(' '), compas, bpm, fama, melodia: !!(que & 1), letra: !!(que & 2), i, busca: llano(titulo + ' ' + origen) })));
     por = Object.fromEntries(l.map(x => [x.id, x])); return l;
   }, e => { indice = null; throw e; });
 }
+// Los temas de ahora tienen dueño: sólo llevan acordes, compás y partes (nunca letra ni melodía), en el tono más cómodo.
+export const compasesDe = partes => partes.split(' / ').flatMap(p => { const [, parte, acs, n] = /^([IEPCUT]) (.+?)(?: x(\d+))?$/.exec(p); return Array(+(n || 1)).fill(acs.split(' ')).flat().map((a, i) => [a.replace('+', ' '), i ? '' : parte, '']); });
+export const deAhora = ([id, titulo, artista, anio, lengua, estilo, nivel, compas, bpm, rasguido, tono, partes]) => ({ id, titulo, origen: `${artista}, ${anio}`, artista, lengua, estilo, nivel, compas, bpm, rasguido, tono, partes, ahora: true, fama: 1e6, melodia: false, letra: false, acordes: [...new Set(compasesDe(partes).flatMap(c => c[0].split(' ')))].map(a => transponer(a, tono)), busca: llano(titulo + ' ' + artista) });
 export const ficha = id => por?.[id];
 export async function abrir(id) {
   if (CANCIONES[id]) return CANCIONES[id];
   const mia = mias()[id]; if (mia) return mia;
   await cargar(); const f = por[id]; if (!f) return null;
+  if (f.ahora) return enTono(f, f.tono);
   const n = Math.floor(f.i / TANDA), t = await (tandas[n] ??= bajar(`c${n}.json`).catch(e => { delete tandas[n]; throw e; })), [compas, bpm, compases] = t[id];
   return { titulo: f.titulo, origen: f.origen, compas, bpm, u: 1, rasguido: 'abajo', compases: compases.map(([a, l, m]) => [a, l, m || '']), ficha: f };
 }
+export const enTono = (f, k) => ({ titulo: f.titulo, origen: f.origen, compas: f.compas, bpm: f.bpm, u: 1, rasguido: f.rasguido, ficha: f, compases: compasesDe(f.partes).map(([a, l, m]) => [a.split(' ').map(x => transponer(x, k)).join(' '), l, m]) });
 
 // Dificultad: primero la cantidad de acordes; después, lo incómodos que son y la velocidad (ver herramientas/canciones).
-export function buscar(lista, { q = '', lengua = '', estilo = '', max = 0, nivel = 0, letra = false, orden = 'facil', saben = null, mia = '' }) {
+export function buscar(lista, { q = '', epoca = '', lengua = '', estilo = '', max = 0, nivel = 0, letra = false, orden = 'facil', saben = null, mia = '' }) {
   const p = llano(q).split(/\s+/).filter(Boolean);
-  const r = lista.filter(x => (!lengua || x.lengua === lengua) && (!estilo || x.estilo === estilo) && (!max || x.acordes.length <= max) && (!nivel || x.nivel === nivel) && (!letra || x.letra) && (!saben || x.acordes.every(a => saben.has(a))) && p.every(w => x.busca.includes(w)));
+  const r = lista.filter(x => (!epoca || !!x.ahora === (epoca === 'ahora')) && (!lengua || x.lengua === lengua) && (!estilo || x.estilo === estilo) && (!max || x.acordes.length <= max) && (!nivel || x.nivel === nivel) && (!letra || x.letra) && (!saben || x.acordes.every(a => saben.has(a))) && p.every(w => x.busca.includes(w)));
+  const nuevas = (a, b) => !!b.ahora - !!a.ahora;
   const cerca = (a, b) => (b.lengua === mia) - (a.lengua === mia);   // a igual dificultad, primero las del idioma de la persona
-  const por = { facil: (a, b) => a.acordes.length - b.acordes.length || a.nivel - b.nivel || cerca(a, b) || b.fama - a.fama, dificil: (a, b) => b.acordes.length - a.acordes.length || b.nivel - a.nivel || cerca(a, b) || b.fama - a.fama, fama: (a, b) => b.fama - a.fama, titulo: (a, b) => a.titulo.localeCompare(b.titulo) }[orden];
+  const por = { facil: (a, b) => nuevas(a, b) || (a.ahora ? cerca(a, b) : 0) || a.acordes.length - b.acordes.length || a.nivel - b.nivel || cerca(a, b) || b.fama - a.fama, dificil: (a, b) => nuevas(a, b) || (a.ahora ? cerca(a, b) : 0) || b.acordes.length - a.acordes.length || b.nivel - a.nivel || cerca(a, b) || b.fama - a.fama, fama: (a, b) => b.fama - a.fama || cerca(a, b), titulo: (a, b) => a.titulo.localeCompare(b.titulo) }[orden];
   return r.sort(por);
 }
 

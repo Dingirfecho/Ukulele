@@ -1,0 +1,202 @@
+# Temas de ahora: sólo acordes, compás, velocidad y partes. Nunca la letra ni la melodía, que tienen dueño.
+# título | artista | año | idioma | estilo | compás | pulso aproximado | rasguido | partes
+# Partes: I entrada, E estrofa, P antes del estribillo, C estribillo, U puente, T todo el tema. Cada acorde es un compás; A+B son dos en el mismo compás; xN repite.
+# --- Rock argentino
+Un ángel para tu soledad | Patricio Rey y sus Redonditos de Ricota | 1993 | es | rocknac | 4 | 126 | vaiven | E D G D G D G D G / C A G D G A G D G / U A Bm G D Bm F#m G A
+Ji ji ji | Patricio Rey y sus Redonditos de Ricota | 1986 | es | rocknac | 4 | 150 | abajo | E Dm Dm A7 A7 A7 Em7b5 Dm C / C F C Bb F C Bb Bb+F G+A
+Juguetes perdidos | Patricio Rey y sus Redonditos de Ricota | 1996 | es | rocknac | 4 | 116 | vaiven | I E E+A E E+A / E E A E A B A B A B A+G F# E / C E F# E F# E F# B A B A E
+La bestia pop | Patricio Rey y sus Redonditos de Ricota | 1985 | es | rocknac | 4 | 144 | abajo | E Bm Em F# F# x3 / C Bm G F# F# x2
+Tarea fina | Patricio Rey y sus Redonditos de Ricota | 1991 | es | rocknac | 4 | 120 | vaiven | E C Am F G x2 / C Bb F C Bb G F C Bb
+Un poco de amor francés | Patricio Rey y sus Redonditos de Ricota | 1991 | es | rocknac | 4 | 132 | vaiven | E C Am Dm G x3 / P Am F G C
+Esa estrella era mi lujo | Patricio Rey y sus Redonditos de Ricota | 1996 | es | rocknac | 4 | 92 | abajo | I Am F G E x2 / E Am F E Am x2
+Vencedores vencidos | Patricio Rey y sus Redonditos de Ricota | 1988 | es | rocknac | 4 | 132 | abajo | E Dm C Bb C x4 / P Dm Gm A G
+Salando las heridas | Patricio Rey y sus Redonditos de Ricota | 1991 | es | rocknac | 4 | 88 | abajo | E Am Am Am F x3 / U E7 E7 / C Am Am F F x2
+El pibe de los astilleros | Patricio Rey y sus Redonditos de Ricota | 1993 | es | rocknac | 4 | 128 | vaiven | C Em G D D x2 / E Em G C D Em D C C / U B C A B C D Em Em
+Preso en mi ciudad | Patricio Rey y sus Redonditos de Ricota | 1986 | es | rocknac | 4 | 104 | vaiven | E A Bm A Bm x2 / C G G A Bm
+De música ligera | Soda Stereo | 1990 | es | rocknac | 4 | 140 | vaiven | T Bm G D A x4
+Persiana americana | Soda Stereo | 1986 | es | rocknac | 4 | 132 | abajo | I D G D G+Bm / E D G D G C Bm x2 / C Em C Em C Em C D G
+Trátame suavemente | Soda Stereo | 1984 | es | rocknac | 4 | 104 | abajo | E D F#m G Bm+A x3 / C G A F#m G A F#m G A
+Crimen | Gustavo Cerati | 2006 | es | rocknac | 4 | 76 | abajo | E C D G#m A F#m7 B E E x2 / C C#m Am G#m F#m
+Mariposa tecknicolor | Fito Páez | 1994 | es | rocknac | 4 | 144 | vaiven | E B D#m C#m F#7 C#m F#7 B F#+E / C B F# G#m E B F# E F#
+11 y 6 | Fito Páez | 1985 | es | rocknac | 4 | 84 | abajo | T C G Am Em F C F G x2
+Mil horas | Los Abuelos de la Nada | 1983 | es | rocknac | 4 | 112 | vaiven | T Cm7 Dm7 Gm7 Gm7 x4
+Flaca | Andrés Calamaro | 1997 | es | rocknac | 4 | 100 | isla | T G+B7 Em+C G+D G+D x4
+Crímenes perfectos | Andrés Calamaro | 1997 | es | rocknac | 4 | 92 | abajo | E A E F#m D Bm E x2 / P D+E A F#m D+E A F#m / C A F#m Bm E x2
+Tan solo | Los Piojos | 1992 | es | rocknac | 4 | 118 | vaiven | T G F C G x4
+La balada del diablo y la muerte | La Renga | 1996 | es | rocknac | 4 | 124 | abajo | E Em G D A x3 / P B A C G+D
+Spaghetti del rock | Divididos | 2000 | es | rocknac | 4 | 78 | abajo | E E C#m+B A B x3 / C A B A B A B A E
+Lamento boliviano | Enanitos Verdes | 1994 | es | rocknac | 4 | 98 | vaiven | T Em Bm Am Em+B7 x4
+Irresponsables | Babasónicos | 2003 | es | rocknac | 4 | 104 | abajo | E Em Am D C Am B x2 / C Em C D Em D G Am B
+Ciudad mágica | Tan Biónica | 2013 | es | rocknac | 4 | 128 | abajo | E Am C G F x4 / P F C F C F C E E / C F E Am C+G F E Am C+G
+La melodía de Dios | Tan Biónica | 2013 | es | rocknac | 4 | 126 | abajo | E C Am F Dm+G x2 / C C G Am Em F C F G
+Obsesionario en La mayor | Tan Biónica | 2010 | es | rocknac | 4 | 112 | abajo | E F#m A F#m A D E A A / C A E D E A E D E / U C#m F#m D E
+Pensamientos | Airbag | 2017 | es | rocknac | 4 | 126 | abajo | E G Em Bm F#m x3 / C G Em Bm D x4
+Cae el sol | Airbag | 2011 | es | rocknac | 4 | 130 | abajo | I C#m A E E x2 / E C#m A E B C#m B C#m A / C C#m A E E x2
+Por mil noches | Airbag | 2013 | es | rocknac | 4 | 74 | abajo | E Dm C Bb F Dm Am Bb F+C / C Gm C Am Dm Gm C Am Dm
+Arrancármelo | WOS | 2021 | es | rocknac | 4 | 82 | abajo | T C Gm F Fm x4
+# --- Urbano y pop de acá y de la región
+Bzrp Music Sessions 52 (Quédate) | Bizarrap y Quevedo | 2022 | es | urbano | 4 | 128 | abajo | I Em Bm D A x2 / E G G D A x2 / C Em Bm D A G D A A x2
+Bzrp Music Sessions 53 | Bizarrap y Shakira | 2023 | es | urbano | 4 | 122 | abajo | T Bb Dm Bb Dm Bb Dm Gm7 Dm x2
+Bzrp Music Sessions 55 | Bizarrap y Peso Pluma | 2023 | es | urbano | 3 | 133 | abajo | T Db Db Bbm Bbm Fm Fm Eb Eb x2
+La morocha | Luck Ra y BM | 2023 | es | cumbia | 4 | 149 | vaiven | E Am G Am G x3 / C Am G Am E x2
+Ya no vuelvas | Luck Ra y Ke Personajes | 2023 | es | cumbia | 4 | 96 | vaiven | T Bbm Gb Db Ab x4
+Que me falte todo | Luck Ra y Abel Pintos | 2024 | es | cumbia | 4 | 92 | vaiven | E Ebm B Gb Db x2 / P Abm B Ebm Db Abm B Bb Bb / C Ebm B Gb Db x2
+Hola perdida | Luck Ra y Khea | 2024 | es | cumbia | 4 | 96 | vaiven | T Dm Am C G x4
+Cómo estás | Ke Personajes | 2023 | es | cumbia | 4 | 92 | vaiven | T Ebm Gb Bbm Ab x4
+Te mentiría | La K'onga | 2021 | es | cumbia | 4 | 150 | vaiven | T Em C G D x4
+No me arrepiento de este amor | Gilda | 1994 | es | cumbia | 4 | 92 | vaiven | I Cm Eb Fm G7 Cm Cm / E Cm Eb Fm G7 Cm Eb Fm G7 / C Eb Bb Ab Eb+Bb7 Eb Bb Ab G7
+Soy cordobés | Rodrigo | 1999 | es | cumbia | 4 | 150 | vaiven | I B B Em Em / E Em B Em B Em D G Am / C Em D C B Em B Em Em
+Miénteme | TINI y María Becerra | 2021 | es | urbano | 4 | 90 | vaiven | T Bm G D F#m x4
+La_original.mp3 | Emilia y TINI | 2023 | es | urbano | 4 | 128 | abajo | T Cm Gm Fm Gm x4
+Goteo | Duki | 2019 | es | urbano | 4 | 146 | abajo | T Ebm Db B Ebm+Db x4
+Givenchy | Duki | 2022 | es | urbano | 4 | 150 | abajo | T Fm Bbm Ab Eb x4
+Adán y Eva | Paulo Londra | 2018 | es | urbano | 4 | 86 | vaiven | T Am C G F x4
+Baile inolvidable | Bad Bunny | 2025 | es | latino | 4 | 119 | vaiven | C F Dm Am G x3 / E F Dm E E7 Am E Am E
+Color esperanza | Diego Torres | 2001 | es | latino | 4 | 90 | vaiven | E G B7 Em G7 C G Am D / C G D Em C+D x2 / U Em Bm C D x2
+Tusa | Karol G y Nicki Minaj | 2019 | es | urbano | 4 | 101 | vaiven | T G Bm D A x4
+Despacito | Luis Fonsi y Daddy Yankee | 2017 | es | latino | 4 | 89 | vaiven | T Bm G D A x4
+Bailando | Enrique Iglesias, Descemer Bueno y Gente de Zona | 2014 | es | latino | 4 | 91 | vaiven | T Em C G D x4
+Vivir mi vida | Marc Anthony | 2013 | es | latino | 4 | 105 | vaiven | T Am F C G x4
+La camisa negra | Juanes | 2004 | es | latino | 4 | 97 | vaiven | E F#m F#m F#m C# C# C# C# F#m / C F#m Bm E A D Bm C# F#m
+Oye cómo va | Santana | 1970 | es | latino | 4 | 128 | vaiven | T Am D9 x8
+Me gustas tú | Manu Chao | 2001 | es | latino | 4 | 95 | isla | T Bm F#m Em F# x4
+Me gusta | Luck Ra | 2023 | es | cumbia | 4 | 92 | vaiven | T Bm A Em Em x4
+Quiero creer | Luck Ra | 2023 | es | cumbia | 4 | 92 | vaiven | T Ebm B Gb Db x4
+Rara vez | Milo J y Taiu | 2023 | es | urbano | 4 | 92 | abajo | T Fm7 Gm7 Cm7 Cm7 x4
+Rayando el sol | Maná | 1990 | es | latino | 4 | 84 | abajo | E G C D C x2 / P Bm C D D / C G D Em C G Bm C D
+Cómo te atreves | Morat | 2016 | es | latino | 4 | 100 | vaiven | E E A C#m7 B x2 / C E C#m7 A C#m7+B x2
+Rosas | La Oreja de Van Gogh | 2003 | es | latino | 4 | 96 | abajo | E G Am Em B C G D D / C Em G Bm C G D C G+D
+Antes y después | Ciro y los Persas | 2010 | es | rocknac | 4 | 126 | vaiven | E E D A E E Bm D E / C C#m D A B7 E C#m D A B7 G
+DtMF | Bad Bunny | 2025 | es | urbano | 4 | 114 | abajo | T A E A F#m+E x4
+# --- Internacional
+Get Up, Stand Up | Bob Marley & The Wailers | 1973 | en | reggae | 4 | 78 | isla | T Am Am Am Am x4
+Exodus | Bob Marley & The Wailers | 1977 | en | reggae | 4 | 132 | abajo | T Am Am Am Am x4
+Coconut | Harry Nilsson | 1971 | en | pop | 4 | 116 | isla | T C7 C7 C7 C7 x4
+Jambalaya | Hank Williams | 1952 | en | acustico | 4 | 100 | vaiven | T C C G7 G7 G7 G7 C C x2
+Achy Breaky Heart | Billy Ray Cyrus | 1992 | en | acustico | 4 | 121 | vaiven | T A A A E E E E A x2
+Dreams | Fleetwood Mac | 1977 | en | rock | 4 | 120 | vaiven | T F G F G x4
+A Horse with No Name | America | 1971 | en | acustico | 4 | 123 | vaiven | T Em D6 Em D6 x4
+Fallin' | Alicia Keys | 2001 | en | pop | 6 | 64 | abajo | T Em Bm7 Em Bm7 x4
+Something in the Way | Nirvana | 1991 | en | rock | 4 | 105 | abajo | T F#m D F#m D x4
+Born in the U.S.A. | Bruce Springsteen | 1984 | en | rock | 4 | 122 | abajo | T B B B B E E E E x2
+Moves Like Jagger | Maroon 5 ft. Christina Aguilera | 2011 | en | pop | 4 | 128 | abajo | T Bm Bm Em Em x4
+Royals | Lorde | 2013 | en | pop | 4 | 85 | abajo | E D D D D C C G G x2 / C D D C G x2
+Riptide | Vance Joy | 2013 | en | acustico | 4 | 102 | isla | E Am G C C x4 / C Am G C F x2 / U Am G F F
+Three Little Birds | Bob Marley & The Wailers | 1977 | en | reggae | 4 | 76 | isla | C A A D A x2 / E A E A D A E D A
+No Woman, No Cry | Bob Marley & The Wailers | 1974 | en | reggae | 4 | 78 | isla | E C+G Am+F C+F C+G x4
+Redemption Song | Bob Marley & The Wailers | 1980 | en | reggae | 4 | 116 | vaiven | E G Em7 C Am x2 / P G Em C D / C G C D G C D Em C D
+Bad Moon Rising | Creedence Clearwater Revival | 1969 | en | rock | 4 | 178 | vaiven | E D A+G D D x2 / C G G D D A G D D
+Sweet Home Alabama | Lynyrd Skynyrd | 1974 | en | rock | 4 | 98 | vaiven | T D C G G x4
+Knockin' on Heaven's Door | Bob Dylan | 1973 | en | rock | 4 | 70 | abajo | T G D Am Am G D C C x2
+Twist and Shout | The Beatles | 1963 | en | rock | 4 | 124 | vaiven | T D+G A x8
+Wild Thing | The Troggs | 1966 | en | rock | 4 | 104 | abajo | T A+D E+D x6
+Free Fallin' | Tom Petty | 1989 | en | rock | 4 | 84 | vaiven | T F+Bb Bb+F F+C F+Bb x4
+Blowin' in the Wind | Bob Dylan | 1963 | en | acustico | 4 | 88 | vaiven | E C F C C C F G G x2 / C F G C Am F G C C
+Yellow | Coldplay | 2000 | en | rock | 4 | 87 | vaiven | E B B F# F# E E B B / C E G#m+F# E G#m+F# E G#m+F# E E
+The Scientist | Coldplay | 2002 | en | rock | 4 | 73 | abajo | E Dm Bb F F x3 / C Bb F F F Bb F C C
+Fix You | Coldplay | 2005 | en | rock | 4 | 69 | abajo | E Eb Gm Cm Bb x2 / C Ab+Eb Bb Ab+Eb Bb / U Eb Ab Eb Bb Cm Ab Eb Bb
+Viva la vida | Coldplay | 2008 | en | pop | 4 | 138 | abajo | T Db Eb Ab Fm x4
+Clocks | Coldplay | 2002 | en | rock | 4 | 131 | abajo | T Eb Bbm Bbm Fm x4
+A Sky Full of Stars | Coldplay | 2014 | en | pop | 4 | 125 | abajo | T Ebm B Gb Bbm x4
+Something Just Like This | The Chainsmokers y Coldplay | 2017 | en | pop | 4 | 103 | abajo | T G A Bm A x4
+In My Place | Coldplay | 2002 | en | rock | 4 | 72 | abajo | E A C#m E A+F#m x2 / C D A E E x2
+Wonderwall | Oasis | 1995 | en | rock | 4 | 87 | vaiven | E Em+G Dsus4+A7sus4 x4 / P C+D Em C+D Em / C C+Em G+Em x4
+Don't Look Back in Anger | Oasis | 1996 | en | rock | 4 | 82 | abajo | E C G Am E7 F G C Am+G / P F Fm C C F Fm C C / C C G Am E7 F G C Am+G
+Stand by Me | Ben E. King | 1961 | en | pop | 4 | 118 | vaiven | T A A F#m F#m D E A A x2
+Creep | Radiohead | 1992 | en | rock | 4 | 92 | abajo | T G G B B C C Cm Cm x2
+Boulevard of Broken Dreams | Green Day | 2004 | en | rock | 4 | 83 | abajo | E Fm Ab Eb Bb x3 / C Db Ab Eb Fm x2
+Good Riddance (Time of Your Life) | Green Day | 1997 | en | rock | 4 | 95 | vaiven | E G G Cadd9 D x2 / P Em D C G / C Em G Em G Em D G G
+Zombie | The Cranberries | 1994 | en | rock | 4 | 84 | abajo | T Em C G D x4
+Californication | Red Hot Chili Peppers | 1999 | en | rock | 4 | 96 | abajo | E Am F Am F x2 / P C G F Dm / C C G Dm Am C G Dm Dm
+Otherside | Red Hot Chili Peppers | 1999 | en | rock | 4 | 123 | abajo | T Am F C G x4
+Snow (Hey Oh) | Red Hot Chili Peppers | 2006 | en | rock | 4 | 105 | abajo | T G#m E B F# x4
+Smells Like Teen Spirit | Nirvana | 1991 | en | rock | 4 | 117 | abajo | T Fm+Bbm Ab+Db x8
+Come as You Are | Nirvana | 1991 | en | rock | 4 | 120 | abajo | E F#m E F#m E x2 / P F#m A F#m A / C B D B D
+Seven Nation Army | The White Stripes | 2003 | en | rock | 4 | 124 | abajo | T Em Em+G C B x4
+With or Without You | U2 | 1987 | en | rock | 4 | 110 | abajo | T D A Bm G x4
+Every Breath You Take | The Police | 1983 | en | rock | 4 | 117 | abajo | E A F#m D+E F#m x2 / U D C A A D C A A B B E E
+Hotel California | Eagles | 1976 | en | rock | 4 | 74 | vaiven | E Bm F# A E G D Em F# x2 / C G D F# Bm G D Em F#
+Let It Be | The Beatles | 1970 | en | pop | 4 | 72 | abajo | E C+G Am+F C+G F+C x2 / C Am+G F+C C+G F+C
+Hey Jude | The Beatles | 1968 | en | pop | 4 | 74 | abajo | E F C C7 F Bb F C F / C F Eb Bb F x2
+Here Comes the Sun | The Beatles | 1969 | en | pop | 4 | 129 | vaiven | C A A D B7 A D+E A A / E A A D E x2
+Yesterday | The Beatles | 1965 | en | pop | 4 | 97 | abajo | E F Em7+A7 Dm Bb+C7 F Dm+G7 Bb+F / U A7 Dm+C Bb+C7 F A7 Dm+C Bb+C7 F
+Imagine | John Lennon | 1971 | en | pop | 4 | 75 | abajo | E C F C F x2 / P F Dm G G7 / C F+G C+E7 F+G C+E7 F+G C
+I'm Yours | Jason Mraz | 2008 | en | pop | 4 | 76 | isla | T B F# G#m E x4
+Hey, Soul Sister | Train | 2009 | en | pop | 4 | 97 | isla | E E B C#m A x2 / C A B E C#m+B A B E B
+Somewhere over the Rainbow | Israel Kamakawiwoʻole | 1993 | en | pop | 4 | 84 | isla | E C Em F C F E7 Am F / C C G Am F
+Count on Me | Bruno Mars | 2010 | en | pop | 4 | 89 | isla | E C Em Am+G F x2 / P Dm Em F G / C C Em Am+G F
+Just the Way You Are | Bruno Mars | 2010 | en | pop | 4 | 109 | vaiven | T F F Dm Dm Bb Bb F F x2
+The Lazy Song | Bruno Mars | 2010 | en | reggae | 4 | 88 | isla | T B F# E E x4
+When I Was Your Man | Bruno Mars | 2012 | en | pop | 4 | 73 | abajo | E Am C Dm G+G7 C G / C F G C C F G C C F Fm C C
+Perfect | Ed Sheeran | 2017 | en | pop | 6 | 63 | abajo | E G Em C D x2 / C Em+C G+D Em+C G+D Em+C G+D G
+Shape of You | Ed Sheeran | 2017 | en | pop | 4 | 96 | vaiven | T C#m+F#m A+B x8
+Thinking Out Loud | Ed Sheeran | 2014 | en | pop | 4 | 79 | abajo | E D+D G+A x4 / C D+D G+A x2 / P Em A D Em A Bm
+Photograph | Ed Sheeran | 2014 | en | pop | 4 | 108 | abajo | E E E C#m C#m B B A A / C E B C#m A x2
+Someone Like You | Adele | 2011 | en | pop | 4 | 68 | abajo | E A C#m F#m D x2 / P E F#m D D+E / C A E F#m D x2
+Rolling in the Deep | Adele | 2010 | en | pop | 4 | 105 | abajo | E Cm Gm Bb Gm+Bb x2 / P Ab Bb Gm Ab Ab Bb G G / C Cm Bb Ab Ab+Bb x2
+Hello | Adele | 2015 | en | pop | 4 | 79 | abajo | E Fm+Ab Eb+Db x4 / C Fm+Db Ab+Eb x4
+Let Her Go | Passenger | 2012 | en | acustico | 4 | 75 | vaiven | C F C G Am F C G G / E Am F G Em Am F G G
+Ho Hey | The Lumineers | 2012 | en | acustico | 4 | 80 | abajo | E C C C C F C C C / C Am G C C Am G C C
+House of Gold | Twenty One Pilots | 2013 | en | acustico | 4 | 120 | vaiven | C C C F Am+G C C F G / E F G C Am F Fm C C7
+Stressed Out | Twenty One Pilots | 2015 | en | pop | 4 | 85 | abajo | T Am F C E x4
+Counting Stars | OneRepublic | 2013 | en | pop | 4 | 122 | vaiven | T C#m E B A x4
+Radioactive | Imagine Dragons | 2012 | en | rock | 4 | 68 | abajo | T Bm D A E x4
+Demons | Imagine Dragons | 2012 | en | rock | 4 | 90 | abajo | T Eb Bb Cm Ab x4
+Someone You Loved | Lewis Capaldi | 2018 | en | pop | 4 | 110 | abajo | T C G Am F x4
+All of Me | John Legend | 2013 | en | pop | 4 | 63 | abajo | E Fm Db Ab Eb x2 / P Bbm Bbm Ab Eb Bbm Bbm Ab Eb / C Ab Fm Bbm Db+Eb x2
+Stay with Me | Sam Smith | 2014 | en | pop | 4 | 84 | abajo | T Am7+F C x8
+Say You Won't Let Go | James Arthur | 2016 | en | pop | 4 | 85 | vaiven | T Bb F Gm Eb x4
+Love Yourself | Justin Bieber | 2015 | en | pop | 4 | 100 | abajo | E C+G Am F+C G x2 / P Am+F C Am+F C Am+F C+G Dm G / C C+G F+C Dm+C G
+Shallow | Lady Gaga y Bradley Cooper | 2018 | en | pop | 4 | 96 | vaiven | E Em D G G C C G+D D / C Am D G+D Em x2
+Bad Romance | Lady Gaga | 2009 | en | pop | 4 | 119 | abajo | T F G Am C F G E Am x2
+Poker Face | Lady Gaga | 2008 | en | pop | 4 | 119 | abajo | T Am F C G x4
+Flowers | Miley Cyrus | 2023 | en | pop | 4 | 118 | vaiven | T Am Dm G C x4
+Wrecking Ball | Miley Cyrus | 2013 | en | pop | 4 | 60 | abajo | E Dm F C Gm x2 / C F C Dm Bb x2
+Shake It Off | Taylor Swift | 2014 | en | pop | 4 | 160 | vaiven | T Am Am C C G G G G x2
+Love Story | Taylor Swift | 2008 | en | pop | 4 | 119 | vaiven | E D D G G Bm Bm G G / P G A Bm D G A A A / C D D A A Bm Bm G G
+Blank Space | Taylor Swift | 2014 | en | pop | 4 | 96 | abajo | T F F Dm Dm Bb Bb C C x2
+You Belong with Me | Taylor Swift | 2008 | en | pop | 4 | 130 | vaiven | T F# F# C# C# G#m G#m B B x2
+Anti-Hero | Taylor Swift | 2022 | en | pop | 4 | 97 | abajo | T A E B C#m x4
+We Are Never Ever Getting Back Together | Taylor Swift | 2012 | en | pop | 4 | 86 | vaiven | T C G D Em x4
+Blinding Lights | The Weeknd | 2019 | en | pop | 4 | 171 | abajo | T Fm Fm Cm Cm Eb Eb Bb Bb x2
+Save Your Tears | The Weeknd | 2020 | en | pop | 4 | 118 | abajo | T C C Am Am Em Em G G x2
+Levitating | Dua Lipa | 2020 | en | pop | 4 | 103 | vaiven | T Bm F#m Em Bm x4
+As It Was | Harry Styles | 2022 | en | pop | 4 | 174 | abajo | T A A E E Bm Bm D D x2
+Watermelon Sugar | Harry Styles | 2019 | en | pop | 4 | 95 | vaiven | T Dm7 Am7 C G x4
+Birds of a Feather | Billie Eilish | 2024 | en | pop | 4 | 105 | vaiven | T D D Bm Bm Em Em A A x2
+Espresso | Sabrina Carpenter | 2024 | en | pop | 4 | 104 | vaiven | T Dm7 Em7 Am7 Am7 x4
+Die with a Smile | Lady Gaga y Bruno Mars | 2024 | en | pop | 6 | 53 | abajo | E Amaj7 Dmaj7 x4 / C Bm7 E C#m7 F#m x2
+Dance Monkey | Tones and I | 2019 | en | pop | 4 | 98 | vaiven | T F#m D E C#m x4
+Memories | Maroon 5 | 2019 | en | pop | 4 | 91 | isla | T B+F# G#m+D#m E+B E+F# x4
+Payphone | Maroon 5 | 2012 | en | pop | 4 | 110 | abajo | T E B G#m F# x4
+Rude | MAGIC! | 2013 | en | reggae | 4 | 72 | isla | E Gb+Ab Db+Bbm x4 / C Gb+Ab Db+Bbm Gb+Ab Db
+Somebody That I Used to Know | Gotye ft. Kimbra | 2011 | en | pop | 4 | 129 | abajo | E Dm C Dm C x3 / C Dm+C Bb+C x4
+Wake Me Up | Avicii | 2013 | en | pop | 4 | 124 | vaiven | T Bm+G D+A x8
+Cheap Thrills | Sia | 2016 | en | pop | 4 | 90 | vaiven | T F#m D A E x4
+Chandelier | Sia | 2014 | en | pop | 4 | 87 | abajo | E Bbm Gb Ab Fm x2 / C Gb Ab Db Db x2
+Umbrella | Rihanna | 2007 | en | pop | 4 | 87 | abajo | E Bbm Gb Db Ab x2 / C Gb Db Ab Bbm x2
+Diamonds | Rihanna | 2012 | en | pop | 4 | 92 | abajo | T G Bm A F#m x4
+Halo | Beyoncé | 2008 | en | pop | 4 | 80 | abajo | T A Bm F#m D x4
+If I Were a Boy | Beyoncé | 2008 | en | pop | 4 | 90 | abajo | T Ebm B Gb Db x4
+Chasing Cars | Snow Patrol | 2006 | en | rock | 4 | 104 | abajo | T A A E E D D A A x2
+Iris | Goo Goo Dolls | 1998 | en | rock | 6 | 52 | abajo | E D Em G Bm A G / C Bm A G G x2
+Hallelujah | Leonard Cohen | 1984 | en | acustico | 6 | 57 | abajo | E C Am C Am F G C G / P C F+G Am F G E7 Am Am / C F F Am Am F F C+G C
+Hurt | Johnny Cash | 2002 | en | acustico | 4 | 92 | abajo | E Am C D Am x2 / C G Am F C G Am F G
+Losing My Religion | R.E.M. | 1991 | en | rock | 4 | 126 | vaiven | E Am Am Em Em x2 / P Dm Dm G G / C F F Am G F F Am G
+Take Me Home, Country Roads | John Denver | 1971 | en | acustico | 4 | 82 | vaiven | E A F#m E D+A x2 / C A E F#m D A E D A
+Sweet Caroline | Neil Diamond | 1969 | en | pop | 4 | 126 | abajo | E B B E E B B F# F# / C B E E F# B E E F#
+Don't Stop Believin' | Journey | 1981 | en | rock | 4 | 119 | abajo | T E B C#m A E B G#m A x2
+Livin' on a Prayer | Bon Jovi | 1986 | en | rock | 4 | 123 | abajo | E Em Em Em C+D / P C D Em Em C D Em Em / C Em C+D G C+D Em C+D G C+D
+Sweet Child o' Mine | Guns N' Roses | 1987 | en | rock | 4 | 125 | abajo | E Db Db B B Gb Gb Db Db / C Ab B Db Db x2
+November Rain | Guns N' Roses | 1991 | en | rock | 4 | 79 | abajo | E F F Dm Dm C C C C x2 / P Dm Dm G G F G C C
+Nothing Else Matters | Metallica | 1991 | en | rock | 6 | 46 | abajo | E Em D C C x3 / P G+B7 Em Em / C C A D D
+Under the Bridge | Red Hot Chili Peppers | 1991 | en | rock | 4 | 84 | abajo | E E B C#m G#m+A x3 / C F#m E B F#m x2
+Africa | Toto | 1982 | en | pop | 4 | 93 | abajo | C F#m D A E x4
+Mad World | Gary Jules | 2003 | en | pop | 4 | 87 | abajo | T Em G D A x4
+Waka Waka | Shakira | 2010 | en | latino | 4 | 127 | vaiven | T D A Bm G x4
+Thunderstruck | AC/DC | 1990 | en | rock | 4 | 134 | abajo | C B A E E x4
+Numb | Linkin Park | 2003 | en | rock | 4 | 110 | abajo | T F#m D A E x4
+In the End | Linkin Park | 2000 | en | rock | 4 | 105 | abajo | T Ebm B Gb Db x4
+# --- Portugués, francés e hindi
+Ai se eu te pego | Michel Teló | 2011 | pt | latino | 4 | 96 | vaiven | T B F# G#m E x4
+Trem-bala | Ana Vilela | 2016 | pt | pop | 4 | 74 | vaiven | T G D Em C x4

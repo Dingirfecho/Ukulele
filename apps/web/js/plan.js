@@ -21,8 +21,11 @@ export const APRENDER = (() => {
   return r;
 })();
 
+export const VERSION = 2;   // al subirla, los caminos ya armados vuelven a elegir las canciones de los días que faltan
 export const regionDe = d => Math.ceil(d / POR), PRIMERO = { cero: 1, algo: 11, toco: 31 };
-const puntaje = (x, p, saben) => 12 * Math.log10(x.fama + 1) + (p.lengua && x.lengua === p.lengua ? 45 : 0) + (p.estilo && x.estilo === p.estilo ? 25 : 0) + (p.meta === 'cantar' && x.letra ? 25 : 0) + (p.meta === 'melodias' && x.melodia ? 15 : 0) - 32 * x.acordes.filter(a => !saben.has(a)).length;
+const ESTILOS_AHORA = ['rocknac', 'cumbia', 'urbano', 'latino', 'rock', 'pop', 'reggae', 'acustico'];
+// Los temas de ahora van primero, salvo que la persona haya elegido un estilo tradicional.
+const puntaje = (x, p, saben) => (!x.ahora ? 0 : !p.estilo || ESTILOS_AHORA.includes(p.estilo) ? 300 : -100) + 12 * (x.ahora ? 5 : Math.log10(x.fama + 1)) + (p.lengua && x.lengua === p.lengua ? 45 : 0) + (p.estilo && x.estilo === p.estilo ? (x.ahora ? 60 : 25) : 0) + (p.meta === 'cantar' && x.letra ? 25 : 0) + (p.meta === 'melodias' && x.melodia ? 15 : 0) - 32 * x.acordes.filter(a => !saben.has(a)).length;
 
 // Elige la canción de cada día: del nivel de la región, conocida, en el idioma y estilo pedidos y con pocos acordes nuevos.
 export function elegir(lista, p) {
@@ -30,13 +33,17 @@ export function elegir(lista, p) {
   if (p.desde > 1) ['Am', 'F', 'G7'].forEach(a => saben.add(a)); if (p.desde > 20) ['G', 'D', 'Em', 'Dm'].forEach(a => saben.add(a));
   for (let d = p.desde; d <= DIAS; d++) {
     const a = APRENDER[d - 1]; if (a.tipo === 'acorde') saben.add(a.x);
-    if (a.tipo === 'leccion' && LECCION_CANCION[a.n]) { r[d] = LECCION_CANCION[a.n]; continue; }
     const libres = niveles[regionDe(d)].filter(x => !usadas.has(x.id)); let mejor = null, m = -1e9;
-    if (d === 1) mejor = libres.find(x => x.id === (p.lengua === 'es' ? 'martinillo' : 'broeder-jacob'));   // la primera, una que casi todos conocen
-    else for (const x of libres) { const v = puntaje(x, p, saben); if (v > m) { m = v; mejor = x; } }
+    for (const x of libres) { const v = puntaje(x, p, saben) + (d < 4 && x.acordes.length === 1 ? 200 : 0); if (v > m) { m = v; mejor = x; } }
     r[d] = mejor.id; usadas.add(mejor.id); mejor.acordes.forEach(q => saben.add(q));
   }
   return r;
+}
+// Un camino armado con una versión anterior conserva los días hechos y cambia el resto.
+export function renovar(lista, p, hecho) {
+  if (p.v >= VERSION) return null;
+  const cs = elegir(lista, p); for (const d in p.canciones) if (hecho(+d)) cs[d] = p.canciones[d];
+  return { ...p, v: VERSION, canciones: cs };
 }
 // Otra canción del mismo nivel para ese día, con los acordes que más se parecen a los que ya sabe.
 export function otra(lista, p, d, saben) {

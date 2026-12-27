@@ -18,41 +18,55 @@ export default function biblioteca(X) {
   const tarjeta = x => `<a class="item ${pasada(x.id) ? 'hecho' : ''}" href="#cancion-${x.id}"><h3>${esc(x.titulo)}</h3><b>${x.acordes.slice(0, 8).join(' · ')}${x.acordes.length > 8 ? ' …' : ''}</b><span class="chico">${esc(x.origen)}</span><span class="nivel" title="${M().can.nivel} ${x.nivel} / 12"><i style="--n:${x.nivel}"></i>${M().can.nivel} ${x.nivel} · ${x.acordes.length === 1 ? M().can.uno : con(M().can.nacordes, { n: x.acordes.length })}</span>${x.id in C.puntos ? `<span class="pts">${C.puntos[x.id]} / ${MAXIMO}</span>` : ''}</a>`;
 
   // Lo elegido en el buscador se conserva al volver.
-  const F = { q: '', lengua: '', estilo: '', max: 0, nivel: 0, letra: false, saben: false, orden: 'facil', ver: 40 };
+  const F = { q: '', epoca: 'ahora', lengua: '', estilo: '', max: 0, nivel: 0, letra: false, saben: false, orden: 'facil', ver: 40 };
   function canciones(arg) {
-    const S = M().can, nv = /^nivel-(\d+)$/.exec(arg)?.[1], ac = /^acorde-(.+)$/.exec(arg)?.[1]; if (nv) Object.assign(F, { q: '', lengua: '', estilo: '', max: 0, letra: false, saben: false, orden: 'facil', ver: 40, nivel: +nv });
-    vista.innerHTML = `<section><h1>${T().canciones.t}</h1>${pestanas('canciones')}<p>${S.p}</p><div class="panel filtros"><label class="buscar">${S.buscar}<input id="q" type="search" autocomplete="off" placeholder="${S.ejemplo}"></label>
-      <label>${S.orden}<select id="orden">${['facil', 'dificil', 'fama', 'titulo'].map(o => `<option value="${o}">${S.ordenes[o]}</option>`).join('')}</select></label><label>${S.lengua}<select id="lengua"></select></label><label>${S.estilo}<select id="estilo"></select></label>
+    const S = M().can, nv = /^nivel-(\d+)$/.exec(arg)?.[1], ac = /^acorde-(.+)$/.exec(arg)?.[1]; if (nv) Object.assign(F, { q: '', epoca: '', lengua: '', estilo: '', max: 0, letra: false, saben: false, orden: 'facil', ver: 40, nivel: +nv });
+    vista.innerHTML = `<section><h1>${T().canciones.t}</h1>${pestanas('canciones')}<p>${S.p}</p><div class="fila artistas" id="artistas" role="group" aria-label="${S.artistas}"></div><div class="panel filtros"><label class="buscar">${S.buscar}<input id="q" type="search" autocomplete="off" placeholder="${S.ejemplo}"></label>
+      <label>${S.epoca}<select id="epoca"><option value="ahora">${S.ahora}</option><option value="antes">${S.antes}</option><option value="">${S.ambas}</option></select></label><details id="masf" ${F.lengua || F.estilo || F.max || F.nivel || F.letra || F.saben ? 'open' : ''}><summary>${S.filtros}</summary><div class="filtros"><label>${S.orden}<select id="orden">${['facil', 'dificil', 'fama', 'titulo'].map(o => `<option value="${o}">${S.ordenes[o]}</option>`).join('')}</select></label><label>${S.lengua}<select id="lengua"></select></label><label>${S.estilo}<select id="estilo"></select></label>
       <label>${S.max}<select id="max"><option value="0">${S.cual}</option>${[1, 2, 3, 4, 5, 6, 8].map(n => `<option value="${n}">${n === 1 ? S.uno : con(S.hasta, { n })}</option>`).join('')}</select></label><label>${S.nivel}<select id="nivel"><option value="0">${S.cual}</option>${[...Array(12)].map((_, i) => `<option value="${i + 1}">${i + 1} · ${M().regiones[i][0]}</option>`).join('')}</select></label>
-      <div class="fila"><label class="chk"><input type="checkbox" id="letra">${S.letra}</label><label class="chk"><input type="checkbox" id="saben">${S.saben}</label></div>
-      <div class="fila"><b id="cuantas" role="status"></b><button class="b" id="azar">${S.azar}</button><button class="enlace" id="limpia">${S.limpia}</button></div></div><div id="res" class="lista"></div><div id="mas"></div><p class="chico">${S.fuentes}</p></section>`;
+      <div class="fila"><label class="chk"><input type="checkbox" id="letra">${S.letra}</label><label class="chk"><input type="checkbox" id="saben">${S.saben}</label></div></div></details>
+      <div class="fila"><b id="cuantas" role="status"></b><button class="b" id="azar">${S.azar}</button><button class="enlace" id="limpia">${S.limpia}</button></div></div><div id="res" class="lista"></div><div id="mas"></div><p>${S.falta} <a href="#mias">${S.mias}</a>.</p><p class="chico">${S.fuentes}</p></section>`;
     const res = $('#res'), arranca = async () => {
       cargando(res); let l; try { l = await K.cargar(); } catch { return falla(res, arranca); } if (!$('#cuantas')) return;
       const cuenta = k => Object.entries(l.reduce((m, x) => { m[x[k]] = (m[x[k]] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
       $('#lengua').innerHTML = `<option value="">${S.todasL}</option>` + cuenta('lengua').filter(([k, n]) => k && n > 9).map(([k, n]) => `<option value="${k}">${lengua(k)} (${n})</option>`).join('');
-      $('#estilo').innerHTML = `<option value="">${S.todosE}</option>` + cuenta('estilo').map(([k, n]) => `<option value="${k}">${S.estilos[k]} (${n})</option>`).join('');
-      const campos = ['q', 'orden', 'lengua', 'estilo', 'max', 'nivel'], poner = () => { campos.forEach(k => { $('#' + k).value = F[k]; }); $('#letra').checked = F.letra; $('#saben').checked = F.saben; }; let r = [];
+      $('#estilo').innerHTML = `<option value="">${S.todosE}</option>` + cuenta('estilo').sort(([a], [b]) => (Object.keys(S.estilos).indexOf(a) > 7) - (Object.keys(S.estilos).indexOf(b) > 7)).map(([k, n]) => `<option value="${k}">${S.estilos[k]} (${n})</option>`).join('');
+      const veces = {}; l.forEach(x => { if (x.ahora) { x.artista.replace(/^Patricio Rey y sus /, '').split(/, | y (?!los )| ft\. /).forEach(a => { veces[a] = (veces[a] || 0) + 1; }); } });
+      $('#artistas').innerHTML = Object.entries(veces).filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]).map(([a, v]) => `<button class="b" data-a="${esc(a)}">${esc(a)} <small>${v}</small></button>`).join('');
+      const campos = ['q', 'epoca', 'orden', 'lengua', 'estilo', 'max', 'nivel'], poner = () => { campos.forEach(k => { $('#' + k).value = F[k]; }); $('#letra').checked = F.letra; $('#saben').checked = F.saben; }; let r = [];
       const pinta = () => {
-        r = K.buscar(ac && !F.q ? l.filter(x => x.acordes.includes(ac)) : l, { ...F, mia: C.ajustes.idioma, saben: F.saben ? sabidos() : null });
+        const base = ac && !F.q ? l.filter(x => x.acordes.includes(ac)) : l, o = { ...F, mia: C.ajustes.idioma, saben: F.saben ? sabidos() : null }; r = K.buscar(base, ac ? { ...o, epoca: '' } : o);
+        if (!r.length && F.epoca) r = K.buscar(base, { ...o, epoca: '' });   // si no hay entre las de ahora, se buscan en todas
+        $$('#artistas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === F.q));
         $('#cuantas').textContent = con(S.hay, { n: r.length.toLocaleString(C.ajustes.idioma) }) + (ac && !F.q ? ` · ${ac}` : '');
         res.innerHTML = r.slice(0, F.ver).map(tarjeta).join('') || `<p>${F.saben ? S.nadaSabe : S.nada}</p>`; $('#mas').innerHTML = r.length > F.ver ? `<button class="b">${S.mas}</button>` : ''; const m = $('#mas button'); if (m) m.onclick = () => { F.ver += 40; pinta(); };
       };
       let espera; const cambia = e => { const k = e.target.id; F[k] = e.target.type === 'checkbox' ? e.target.checked : ['max', 'nivel'].includes(k) ? +e.target.value : e.target.value; F.ver = 40; clearTimeout(espera); espera = setTimeout(pinta, k === 'q' ? 160 : 0); };
       [...campos, 'letra', 'saben'].forEach(k => { $('#' + k).addEventListener(k === 'q' ? 'input' : 'change', cambia); });
       $('#azar').onclick = () => { if (r.length) ir('#cancion-' + r[Math.floor(Math.random() * r.length)].id); };
-      $('#limpia').onclick = () => { Object.assign(F, { q: '', lengua: '', estilo: '', max: 0, nivel: 0, letra: false, saben: false, orden: 'facil', ver: 40 }); if (ac) return ir('#canciones'); poner(); pinta(); };
+      $('#limpia').onclick = () => { Object.assign(F, { q: '', epoca: 'ahora', lengua: '', estilo: '', max: 0, nivel: 0, letra: false, saben: false, orden: 'facil', ver: 40 }); if (ac) return ir('#canciones'); poner(); pinta(); };
+      $$('#artistas button').forEach(b => b.onclick = () => { const q = F.q === b.dataset.a ? '' : b.dataset.a; Object.assign(F, { q, epoca: 'ahora', lengua: '', estilo: '', max: 0, nivel: 0, letra: false, saben: false, ver: 40 }); poner(); pinta(); });
       poner(); pinta();
     }; arranca();
   }
 
+  const leerTonos = () => { try { return JSON.parse(localStorage.getItem('uku-tonos')) || {}; } catch { return {}; } };   // el tono que la persona eligió para cada tema
   function cancion(k) {
     vista.innerHTML = `<section>${cabeza('#canciones', T().canciones.t)}<div id="cuerpo"></div></section>`; const cu = $('#cuerpo');
     const arranca = async () => {
       cargando(cu); let c; try { c = await K.abrir(k); } catch { return falla(cu, arranca); } if (!cu.isConnected) return; if (!c) return ir('#canciones');
-      const acs = acordesDe(c), hoy = X.volverAlDia(k), mia = k.startsWith('mia-');
+      const f = c.ficha?.ahora && c.ficha, tonos = leerTonos(); let tono = f ? tonos[k] ?? f.tono : 0;
+      const preparar = () => { if (f) { c = K.enTono(f, tono); c.compases.forEach(x => { if (x[1]) x[1] = M().can.partes[x[1]]; }); } }; preparar();
+      let acs = acordesDe(c); const hoy = X.volverAlDia(k), mia = k.startsWith('mia-');
       const pie = () => pasada(k) ? `<a class="b n" href="${hoy || '#canciones'}">${hoy ? M().dia.volver : T().siguiente}</a>` : `<span class="chico">${hoy ? con(T().pun.pide, { n: MINIMO }) : ''}</span>`;
-      cu.innerHTML = `<div class="titulo"><h1>${esc(c.titulo)}</h1><p class="chico">${esc(c.origen)}${c.ficha ? ` · ${M().can.nivel} ${c.ficha.nivel} / 12` : ''}</p></div><div class="mini">${acs.map(a => `<a class="ac" href="#acorde-${a}"><b>${a}</b>${diagrama(a, C.ajustes.zurdo)}</a>`).join('')}</div><div id="util"></div><div class="pasos">${mia ? `<div class="fila"><a class="b" href="#mias-${k}">${M().mia.editar}</a></div>` : '<span></span>'}<div id="paso">${pie()}</div></div>`;
-      montarPista($('#util'), c, c.bpm, k, () => { $('#paso').innerHTML = pie(); });
+      const mini = () => acs.map(a => `<a class="ac" href="#acorde-${a}"><b>${a}</b>${diagrama(a, C.ajustes.zurdo)}</a>`).join(''), S = M().can;
+      cu.innerHTML = `<div class="titulo"><h1>${esc(c.titulo)}</h1><p class="chico">${esc(c.origen)}${c.ficha ? ` · ${M().can.nivel} ${c.ficha.nivel} / 12` : ''}</p></div>${f ? `<div class="panel tono"><div class="fila"><b>${S.tono}</b><button class="b" id="baja" aria-label="${S.bajar}">−</button><span id="cual" role="status"></span><button class="b" id="sube" aria-label="${S.subir}">+</button><button class="b" id="comodo">${S.comodo}</button><button class="b" id="disco">${S.disco}</button><a class="b n" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c.titulo + ' ' + f.artista)}">${S.oir} ↗</a></div><p class="chico">${S.tonoP}</p></div>` : ''}<div class="mini">${mini()}</div><div id="util"></div><div class="pasos">${mia ? `<div class="fila"><a class="b" href="#mias-${k}">${M().mia.editar}</a></div>` : '<span></span>'}<div id="paso">${pie()}</div></div>`;
+      const pista = () => montarPista($('#util'), c, c.bpm, k, () => { $('#paso').innerHTML = pie(); }); pista();
+      if (f) {
+        const marca = () => { const n = tono - f.tono; $('#cual').textContent = `${acs[0]}${n ? ` (${n > 0 ? '+' : '−'}${Math.abs(n)})` : ''}`; $('#comodo').disabled = tono === f.tono; $('#disco').disabled = tono === 0; };
+        const poner = n => { tono = n > 6 ? n - 12 : n < -6 ? n + 12 : n; tonos[k] = tono; if (tono === f.tono) delete tonos[k]; try { localStorage.setItem('uku-tonos', JSON.stringify(tonos)); } catch { /* sin lugar: vale igual para esta vez */ } X.limpiar.splice(0).forEach(x => x()); preparar(); acs = acordesDe(c); $('.mini', cu).innerHTML = mini(); pista(); marca(); };
+        $('#baja').onclick = () => poner(tono - 1); $('#sube').onclick = () => poner(tono + 1); $('#comodo').onclick = () => poner(f.tono); $('#disco').onclick = () => poner(0); marca();
+      }
     }; arranca();
   }
 

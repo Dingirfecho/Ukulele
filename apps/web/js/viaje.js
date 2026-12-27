@@ -10,6 +10,7 @@ export default function viaje(X) {
   const diaHecho = n => hecho('dia-' + n), actual = () => { for (let d = C.plan.desde; d <= P.DIAS; d++) if (!diaHecho(d)) return d; return 0; };
   const nombre = () => C.personaje?.name || M().sinNombre, hola = t => con(t, { n: esc(nombre()) });
   const titulo = id => CANCIONES[id]?.titulo || K.ficha(id)?.titulo || id;
+  const traer = () => K.cargar().then(l => { const n = C.plan && P.renovar(l, C.plan, diaHecho); if (n) C.ponerPlan(n); return l; });
   const nomAprende = a => a.tipo === 'leccion' ? T().l[a.n - 1][0] : a.tipo === 'teoria' ? T().teoria[a.x][0] : a.tipo === 'acorde' ? con(M().dia.acorde, { a: a.x }) : a.tipo === 'escala' ? M().esc.n[a.x][0] : a.tipo === 'cambio' ? `${a.a} ↔ ${a.b}` : `${T().tabs.g[a.x]}: ${T().tabs.d[a.x][a.n - 1]}`;
   const aprendido = a => hecho(a.id) && !(a.tipo === 'leccion' && P.LECCION_CANCION[a.n] && !pasada(P.LECCION_CANCION[a.n]));
   function tareas(d) {
@@ -48,7 +49,7 @@ export default function viaje(X) {
       ${C.usuario() ? '' : `<div class="panel aviso"><p>${S.sinCuenta}</p><a class="b" href="#cuenta">${T().cuenta.crear}</a></div>`}
       <h2>${rn}</h2><p>${rt}</p><div class="fila"><a class="b" href="#canciones-nivel-${r}" id="deregion">${S.deRegion}</a><a class="b" href="#lecciones">${S.lecciones}</a><a class="b" href="#tabs">${T().nav.tabs}</a></div>
       <h2>${S.todas}</h2><ol class="regiones">${M().regiones.map(([nn], i) => `<li class="${i + 1 < rHoy ? 'hecho' : i + 1 === rHoy ? 'toca' : ''}"><a href="#region-${i + 1}" ${i + 1 === r ? 'aria-current="true"' : ''}><span class="pt">${i + 1}</span>${nn}</a></li>`).join('')}</ol></section>`;
-    K.cargar().then(l => { const b = $('#deregion'); if (b) b.textContent = con(S.nRegion, { n: l.filter(x => x.nivel === r).length.toLocaleString(C.ajustes.idioma) }); if (hoy && !hoyListo && $('.hoy h2')) { $('.hoy h2').textContent = mensaje(hoy); $('.tareas').innerHTML = tareas(hoy)[0].map(filaT).join(''); } avisar(false).catch(() => {}); }).catch(() => {});
+    traer().then(l => { const b = $('#deregion'); if (b) b.textContent = con(S.nRegion, { n: l.filter(x => x.nivel === r).length.toLocaleString(C.ajustes.idioma) }); if (hoy && !hoyListo && $('.hoy h2')) { $('.hoy h2').textContent = mensaje(hoy); $('.tareas').innerHTML = tareas(hoy)[0].map(filaT).join(''); } avisar(false).catch(() => {}); }).catch(() => {});
     const globo = t => { const g = $('#globo'); g.hidden = !t; g.textContent = t || ''; };
     $$('.par').forEach(b => b.onclick = () => { const q = +b.dataset.d; b.classList.contains('cerrado') ? globo(con(S.cerrado, { d: hoy })) : b.classList.contains('libre') ? globo(S.salteado) : ir('#dia-' + q); });
     const caja = $('#mapa'); let viva = true, mapa = null; limpiar.push(() => { viva = false; mapa?.cerrar(); });
@@ -65,7 +66,7 @@ export default function viaje(X) {
   // ---------- Un día ----------
   async function dia(x) {
     if (!C.plan) return ir('#empezar'); const d = +x, S = M().dia, hoy = actual(); if (!(d >= 1 && d <= P.DIAS) || d < C.plan.desde || (hoy && d > hoy)) return ir('#camino');
-    vista.innerHTML = `<section><p class="chico" role="status">${M().cargando}</p></section>`; try { await K.cargar(); } catch { /* sin red: se muestra igual */ } if (location.hash !== '#dia-' + d) return;
+    vista.innerHTML = `<section><p class="chico" role="status">${M().cargando}</p></section>`; try { await traer(); } catch { /* sin red: se muestra igual */ } if (location.hash !== '#dia-' + d) return;
     const [oblig, extra] = tareas(d), c = C.plan.canciones[d], ya = diaHecho(d), listo = oblig.every(t => t.ok), acs = CANCIONES[c] ? acordesDe(CANCIONES[c]) : K.ficha(c)?.acordes || [], sabe = X.sabidos(), nuevos = acs.filter(a => !sabe.has(a));
     vista.innerHTML = `<section>${X.cabeza('#camino', M().regiones[P.regionDe(d) - 1][0])}<h1>${S.dia} ${d}</h1><p>${ya ? S.repite : S.p}</p><ul class="tareas grandes">${oblig.map(filaT).join('')}</ul>
       ${nuevos.length && !pasada(c) ? `<div class="panel"><h3>${S.nuevos}</h3><div class="mini">${nuevos.map(a => `<a class="ac" href="#acorde-${a}"><b>${a}</b>${X.diagrama(a)}</a>`).join('')}</div></div>` : ''}
@@ -103,7 +104,7 @@ export default function viaje(X) {
       const e = $('#ee'), b = $('#sigue'); if (b) b.disabled = true; e.className = 'estado'; e.textContent = S.armando;
       try {
         const l = await K.cargar(); if (C.plan?.canciones && modo === 'entrar') { ir('#camino'); return; }   // entró a una cuenta que ya tenía su camino
-        const desde = P.PRIMERO[R.nivel] || 1, p = { meta: R.meta, lengua: R.lengua, estilo: R.estilo, nivel: R.nivel, minutos: +R.minutos, hora: R.hora, desde }, viejo = C.plan, cs = P.elegir(l, p);
+        const desde = P.PRIMERO[R.nivel] || 1, p = { meta: R.meta, lengua: R.lengua, estilo: R.estilo, nivel: R.nivel, minutos: +R.minutos, hora: R.hora, desde, v: P.VERSION }, viejo = C.plan, cs = P.elegir(l, p);
         if (viejo) for (const d in viejo.canciones) if (diaHecho(d)) cs[d] = viejo.canciones[d];
         soltar?.(); C.ponerPlan({ ...p, canciones: cs }); R = null; paso = 0; avisar(true).catch(() => {}); ir('#camino');
       } catch { if (b) b.disabled = false; e.className = 'estado mal'; e.textContent = M().sinRed; }

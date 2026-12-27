@@ -125,7 +125,7 @@ function montarAcorde(el, a, alSalir) {
 // ---------- Reproductor de canciones, vueltas y tablaturas ----------
 function mandos(bpm, extra) {
   const R = T.rep;
-  return `<div class="mandos"><button class="b a play">${R.tocar}</button><label>${R.tempo} <input type="range" id="bpm" min="40" max="140" value="${bpm}"><output id="vb">${bpm}</output></label>${extra}<label><input type="checkbox" id="clic" checked>${R.clic}</label></div>`;
+  return `<div class="mandos"><button class="b a play">${R.tocar}</button><label>${R.tempo} <input type="range" id="bpm" min="40" max="180" value="${bpm}"><output id="vb">${bpm}</output></label>${extra}<label><input type="checkbox" id="clic" checked>${R.clic}</label></div>`;
 }
 function conectar(el, rep, alParar) {
   const play = $('.play', el), bpm = $('#bpm', el), cu = $('.cuenta', el), mover = rep.alMover, { pulso } = rep.compas;
@@ -386,7 +386,7 @@ vista.addEventListener('click', e => {
 });
 $('#idioma').innerHTML = Object.entries(IDIOMAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 $('#idioma').onchange = e => idioma(e.target.value);
-addEventListener('hashchange', () => { pintar(); scrollTo(0, 0); vista.focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { if (!T) return; pintar(); scrollTo(0, 0); vista.focus({ preventScroll: true }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) limpiar.splice(0).forEach(f => f()); else if ($('#util, #mapa, #crea')) pintar(); });
 
 const tipo = await C.enlaceDeCorreo();

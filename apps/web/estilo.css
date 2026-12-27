@@ -148,3 +148,8 @@ input[type=search], input[type=text], input[type=number], input[type=time], text
   .pj { grid-template-columns: 1fr; } .pj-ver { top: 62px; grid-template-columns: 96px 1fr; align-items: center; background: var(--papel); z-index: 3; padding: 6px 0; } .pj-ver canvas { height: 125px; } .dosp, .aviso, .toma { grid-template-columns: 1fr; } .mapa { height: 62vh; } .cartel { top: 12px; padding: 7px 12px; max-width: calc(100% - 190px); } .cartel b { font-size: 17px; } .mandosm { top: 12px; } .grandes a { font-size: 20px; padding: 16px; } .fam { grid-template-columns: repeat(3, 1fr); } .cifras b { font-size: 28px; }
 }
 .fila > label:not(.chk) { display: grid; gap: 4px; font-size: 14px; }
+
+.artistas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; } .artistas .b { flex: 0 0 auto; } .artistas .b[aria-pressed="true"] { background: var(--naranja); color: var(--tinta); }
+.tono { display: grid; gap: 10px; } #cual { min-width: 5.5ch; text-align: center; font: 600 20px var(--tit); }
+.tono #comodo:disabled, .tono #disco:disabled { display: none; }
+.filtros details { grid-column: 1 / -1; } .filtros details .filtros { display: grid; padding-top: 14px; } .filtros summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
