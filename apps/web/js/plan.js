@@ -21,11 +21,11 @@ export const APRENDER = (() => {
   return r;
 })();
 
-export const VERSION = 2;   // al subirla, los caminos ya armados vuelven a elegir las canciones de los días que faltan
+export const VERSION = 3;   // al subirla, los caminos ya armados vuelven a elegir las canciones de los días que faltan
 export const regionDe = d => Math.ceil(d / POR), PRIMERO = { cero: 1, algo: 11, toco: 31 };
-const ESTILOS_AHORA = ['rocknac', 'cumbia', 'urbano', 'latino', 'rock', 'pop', 'reggae', 'acustico'];
+const ESTILOS_AHORA = ['rocknac', 'cumbia', 'urbano', 'latino', 'rock', 'pop', 'reggae', 'acustico', 'brasil', 'bolero', 'soul', 'country', 'blues'];
 // Los temas de ahora van primero, salvo que la persona haya elegido un estilo tradicional.
-const puntaje = (x, p, saben) => (!x.ahora ? 0 : !p.estilo || ESTILOS_AHORA.includes(p.estilo) ? 300 : -100) + 12 * (x.ahora ? 5 : Math.log10(x.fama + 1)) + (p.lengua && x.lengua === p.lengua ? 45 : 0) + (p.estilo && x.estilo === p.estilo ? (x.ahora ? 60 : 25) : 0) + (p.meta === 'cantar' && x.letra ? 25 : 0) + (p.meta === 'melodias' && x.melodia ? 15 : 0) - 32 * x.acordes.filter(a => !saben.has(a)).length;
+const puntaje = (x, p, saben) => (!x.ahora ? 0 : !p.estilo || ESTILOS_AHORA.includes(p.estilo) || x.estilo === p.estilo ? 300 : -300) + 12 * (x.ahora ? 5 + 4 * x.conocida : Math.log10(x.fama + 1)) + (p.lengua && x.lengua === p.lengua ? 90 : 0) + (p.estilo && x.estilo === p.estilo ? (x.ahora ? 60 : 25) : 0) + (p.meta === 'cantar' && x.letra ? 25 : 0) + (p.meta === 'melodias' && x.melodia ? 15 : 0) - 32 * x.acordes.filter(a => !saben.has(a)).length;
 
 // Elige la canción de cada día: del nivel de la región, conocida, en el idioma y estilo pedidos y con pocos acordes nuevos.
 export function elegir(lista, p) {

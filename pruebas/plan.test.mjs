@@ -20,7 +20,7 @@ test('el camino elige una canción del nivel de la región cada día, sin repeti
 test('el camino se arma con temas de ahora, y en castellano entran casi todos los que hay', () => {
   for (const lengua of ['', 'es', 'en', 'hi']) { const c = Object.values(elegir(lista, { meta: 'casa', lengua, estilo: '', desde: 1 })); assert.ok(c.every(k => por[k].ahora), lengua); assert.ok(c.slice(0, 3).every(k => por[k].acordes.length === 1)); if (lengua === 'es') assert.ok(c.filter(k => por[k].lengua === 'es').length > 55); }
 });
-test('quien pide un estilo tradicional lo recibe', () => { const c = Object.values(elegir(lista, { meta: 'casa', lengua: '', estilo: 'folk', desde: 1 })); assert.ok(c.every(k => !por[k].ahora)); assert.ok(c.filter(k => por[k].estilo === 'folk').length > 80); });
+test('quien pide un estilo tradicional lo recibe', () => { const c = Object.values(elegir(lista, { meta: 'casa', lengua: '', estilo: 'folk', desde: 1 })); assert.ok(c.every(k => !por[k].ahora || por[k].estilo === 'folk')); assert.ok(c.filter(k => por[k].estilo === 'folk').length > 80); });
 test('un camino viejo conserva los días hechos y renueva el resto, una sola vez', () => {
   const p = { meta: 'casa', lengua: 'es', estilo: '', desde: 1, canciones: Object.fromEntries([...Array(DIAS)].map((_, i) => [i + 1, 'row'])) }, n = renovar(lista, p, d => d < 4);
   assert.equal(n.canciones[3], 'row'); assert.ok(por[n.canciones[4]].ahora); assert.equal(n.v, VERSION); assert.equal(renovar(lista, n, () => false), null);

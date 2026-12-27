@@ -149,6 +149,7 @@ input[type=search], input[type=text], input[type=number], input[type=time], text
 }
 .fila > label:not(.chk) { display: grid; gap: 4px; font-size: 14px; }
 
+.letras { margin: 10px 0; } .letras .b { min-width: 44px; } #dela { max-height: 320px; overflow-y: auto; } .letras .b[aria-pressed="true"], #dela .b[aria-pressed="true"] { background: var(--naranja); color: var(--tinta); }
 .artistas { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; } .artistas .b { flex: 0 0 auto; } .artistas .b[aria-pressed="true"] { background: var(--naranja); color: var(--tinta); }
 .tono { display: grid; gap: 10px; } #cual { min-width: 5.5ch; text-align: center; font: 600 20px var(--tit); }
 .tono #comodo:disabled, .tono #disco:disabled { display: none; }

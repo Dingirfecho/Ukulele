@@ -21,7 +21,7 @@ test('los temas de ahora: sólo acordes, todos existen en cualquier tono y los n
   assert.equal(new Set(l.map(x => x.id)).size, l.length);
   for (const f of l) {
     assert.match(f.id, /^[a-z0-9-]{1,40}$/); assert.ok(RASGUIDOS[f.rasguido][f.compas], f.titulo); assert.ok(f.bpm >= 40 && f.bpm <= 200, f.titulo); assert.ok(f.nivel >= 1 && f.nivel <= 12);
-    for (let k = -6; k <= 6; k++) for (const [a, parte, mel] of enTono(f, k).compases) { a.split(' ').forEach(x => assert.ok(ACORDES[x], f.titulo + ' ' + x)); assert.match(parte, /^[IEPCUT]?$/); assert.equal(mel, ''); }
+    for (let k = -6; k <= 6; k++) for (const [a, parte, mel] of enTono(f, k).compases) { a.split(' ').forEach(x => assert.ok(ACORDES[x], f.titulo + ' ' + x)); assert.match(parte, /^[IEPCUTa-d]?$/); assert.equal(mel, ''); }
   }
-  for (const i of ['es', 'en', 'pt', 'fr', 'el', 'hi']) { const t = fs.readFileSync(new URL(`../apps/web/textos/mas/${i}.js`, import.meta.url), 'utf8'); assert.ok(t.includes(String(l.length)), i); for (const f of l) assert.ok(t.includes(f.estilo + ':')); }
+  for (const i of ['es', 'en', 'pt', 'fr', 'el', 'hi']) { const t = fs.readFileSync(new URL(`../apps/web/textos/mas/${i}.js`, import.meta.url), 'utf8'); assert.ok(t.includes(l.length.toLocaleString('en')) || t.replace(/(\d)[.\s](?=\d{3})/g, '$1').includes(String(l.length)), i); for (const f of l) assert.ok('MIB'.includes(f.fuente)); for (const f of l) assert.ok(t.includes(f.estilo + ':')); }
 });

@@ -1,0 +1,1 @@
+Selección de ChoCo, en orden: ../ireal.py → ir.json; sel1 → p.json; sel2 → p2.json; sel3 → p3.json; sel4 (con cur.py, hecho a mano) → p4.json; rec → p5.json; ../choco.py → datos-fuente/choco.txt; ../ahora.mjs → apps/web/datos/ahora.json. Se corren desde una carpeta de trabajo que tenga los json.
