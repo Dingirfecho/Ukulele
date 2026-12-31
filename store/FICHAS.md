@@ -35,16 +35,16 @@ Sólo si la persona crea una cuenta, que es opcional. Son iguales en las dos tie
 
 - **Capturas:** `store/screenshots/<idioma>/iphone` en 6,9" y `ipad` en 13".
 - **Cifrado:** ya declarado en la app.
-- **Content Rights:** canciones y obras de dominio público; letras de la interfaz con licencia OFL. **(Federico)**
+- **Content Rights:** sí, hay contenido de terceros y con derecho a usarlo. Las canciones con melodía o letra y las obras clásicas son de dominio público. De las canciones modernas sólo hay título, artista, acordes, ritmo y partes, casi todas de ChoCo (CC BY 4.0): nada de letra, melodía ni grabación. La tipografía tiene licencia OFL. **(Federico)**
 - **Inicio de sesión para revisión:** no hace falta.
 - **Edad:** todo No o None. **(Federico)**
 - **Comerciante en la UE (DSA):** la misma respuesta que en tus otras apps. **(Federico)**
-- **Notas:** `store/notas-apple.txt`. Explican que las canciones se abren con puntaje, porque quien revisa quizá no tenga un ukelele.
+- **Notas:** `store/notas-apple.txt`. Explican cómo probar todo sin tener un ukelele y qué incluyen las canciones modernas.
 
 ## Google Play
 
 - **Tipo:** App, gratis. **Capturas:** `store/screenshots/<idioma>/android`. **Ícono y banner:** `store/play-icon-512.png` y `store/play-banner-1024x500.png`.
-- **Acceso a la app:** todo disponible sin cuenta. Aclarar que cada canción se abre con 67 puntos en la anterior, tocando un ukelele frente al micrófono.
+- **Acceso a la app:** todo disponible sin cuenta. Aclarar que las canciones, acordes y tablaturas se abren libremente, y que en el camino diario la canción se aprueba con 67 puntos, tocando un ukelele frente al micrófono.
 - **Anuncios:** no.
 - **Clasificación (IARC):** categoría de todas las demás apps. Todo no. **(Federico)**
 - **Público:** 13 años o más. No está dirigida a niños. **(Federico)**
